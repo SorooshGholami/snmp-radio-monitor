@@ -1,0 +1,108 @@
+# ---------------------------------------------------------------------------
+# SNMP Monitor - single configuration file
+# ---------------------------------------------------------------------------
+# This one file is the only place credentials and paths are defined. It is read
+# by both halves of the project:
+#
+#   * the Bash monitoring scripts, which `source` it directly
+#   * the PHP web interface, via config_load() in web/app/bootstrap.php
+#
+# Because Bash sources this file, the syntax is deliberately restricted:
+#   - one KEY="value" per line, no spaces around the "="
+#   - keys in UPPER_SNAKE_CASE
+#   - comments start with #
+#
+# Copy this file to snmp-monitor.conf and edit the copy. The real file is
+# git-ignored so credentials never end up in version control.
+#
+#   cp config/snmp-monitor.conf.example config/snmp-monitor.conf
+#   chmod 640 config/snmp-monitor.conf
+#
+# The file must be readable by the web server user and by whichever user runs
+# the monitoring scripts, and by nobody else.
+# ---------------------------------------------------------------------------
+
+
+# --- Database -------------------------------------------------------------
+# Use a dedicated MySQL/MariaDB account, never root. See README for the exact
+# GRANT statements that create it.
+
+DB_HOST="localhost"
+DB_PORT="3306"
+DB_USER="snmpmonitor"
+DB_PASSWORD="change-this-password"
+
+# The project uses two schemas: device/monitoring data and user accounts.
+DB_DEVICE_SCHEMA="Device_Information"
+DB_USER_SCHEMA="User_Information"
+
+
+# --- Paths ----------------------------------------------------------------
+# Absolute path to the directory containing config/, monitor/ and web/.
+# The monitoring scripts derive everything else from this.
+
+APP_ROOT="/opt/snmp-monitor"
+
+# Directory for runtime state (PID files, logs). Must be writable by the user
+# running the monitoring scripts.
+RUNTIME_DIR="/opt/snmp-monitor/var"
+
+
+# --- Web ------------------------------------------------------------------
+# URL path the web interface is served under, with a trailing slash.
+# Use "/" when it is the document root of its own virtual host.
+
+WEB_BASE_PATH="/"
+
+# Session idle timeout in seconds before a logged-in user is signed out.
+SESSION_TIMEOUT_SECONDS="1800"
+
+# How many failed logins are allowed from one IP address, and over what window.
+LOGIN_MAX_ATTEMPTS="3"
+LOGIN_ATTEMPT_WINDOW_MINUTES="5"
+
+
+# --- Monitoring -----------------------------------------------------------
+# Seconds to wait between polling passes over the device table.
+POLL_INTERVAL_SECONDS="2"
+
+# Maximum device checks running concurrently. Each check forks snmpwalk calls,
+# so raising this on a large device list costs real memory.
+MAX_PARALLEL_CHECKS="10"
+
+# Seconds between samples of the server's own CPU and RAM usage.
+SERVER_STATS_INTERVAL_SECONDS="2"
+
+# How often a device may be written to the Information history table, in
+# seconds. Guards against the history table growing by one row per poll.
+HISTORY_INTERVAL_SECONDS="3600"
+
+# Timeout in seconds for a single snmpwalk call.
+SNMP_TIMEOUT_SECONDS="5"
+
+
+# --- Alerting -------------------------------------------------------------
+# Alerts are delivered by email using the local `mailx` command. The
+# destination address is managed from the web interface (Settings page) and
+# stored in the database, not here.
+#
+# Set to "no" to run the monitor without sending any email at all, which is
+# useful while testing.
+ALERT_EMAIL_ENABLED="yes"
+
+
+# --- Retention ------------------------------------------------------------
+# Rows older than these limits are removed by monitor/prune-database.sh.
+
+# Age limit for device history samples.
+RETENTION_INFORMATION_DAYS="7"
+
+# Age limit for recorded failed login attempts.
+RETENTION_LOGIN_ATTEMPTS_MONTHS="6"
+
+# Age limit for the alert-count series behind the dashboard's bell chart.
+RETENTION_ALERT_CHART_DAYS="30"
+
+# How many CPU/RAM samples the dashboard gauges keep. Older samples are dropped
+# as each new one is written, so this is a rolling window, not an age limit.
+RETENTION_CHART_SAMPLES="14"
