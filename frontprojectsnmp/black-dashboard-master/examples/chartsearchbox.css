@@ -1,0 +1,33 @@
+.charttable {
+color:red;
+position:relative;
+top:-28px;
+
+}
+
+#div {
+top:-25px;
+
+}
+
+@media (min-width: 320px) and (max-width: 600px) {
+   .charttable {
+     font-size: 18px;
+     top: 0px;
+   }       
+#div { 
+top:-1px;
+
+} 
+}    
+
+@media (min-width: 481px) and (max-width: 1000px) and (orientation: landscape) {
+
+.charttable {
+     top: 10px;
+   }
+#div {
+top:20px;
+
+}
+}

@@ -1,0 +1,5 @@
+# m h  dom mon dow   command
+*/10 * * * * bash /root/3or/projectsnmpbash/checkrunning.sh
+0 */8 * * * bash /root/3or/projectsnmpbash/Deletemysqlrows.sh
+0 0 2 * * bash /root/3or/projectsnmpbash/Deletemysqlrows2.sh
+

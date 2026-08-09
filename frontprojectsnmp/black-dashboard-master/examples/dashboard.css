@@ -1,0 +1,749 @@
+.button1212 {
+  border: none;
+  padding: 1em;
+  outline: none;
+  color: white;
+  text-transform: uppercase;
+  font-weight: 900;
+  font-style: 1.2em;
+  letter-spacing: 0.2em;
+  position: relative;
+  z-index: 1;
+  cursor: pointer;
+  background: none;
+  text-shadow: 3px 3px 10px rgba(0, 0, 0, 0.45);
+}
+#button1111 {
+position:relative;
+left:-80px;
+top:5px;
+
+}
+
+.button1212:before, .button1212:after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 10em;
+  transform: translateX(-50%) translateY(-50%);
+  width: 105%;
+  height: 80%;
+  content: '';
+  z-index: -2;
+  background-size: 400% 400%;
+  background: linear-gradient(60deg, #f79533, #f37055, #ef4e7b, #a166ab, #5073b8, #1098ad, #07b39b, #6fba82);
+}
+.button1212:before {
+  filter: blur(7px);
+  transition: all 0.25s ease;
+  animation: pulse 10s infinite ease;
+}
+.button1212:after {
+  filter: blur(0.3px);
+}
+.button1212:hover:before {
+  width: 115%;
+  height: 115%;
+}
+#searchboxcolor {
+background: linear-gradient(to right, #00bf8f, #001510);
+}
+
+#searchboxcolor2 {
+background: linear-gradient(to right, #1cb5e0, #000046);
+}
+
+#inlineFormInputGroup {
+color:white;
+
+}
+.sidenav {
+  height: 100%;
+  width: 0;
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  background-color: #111;
+  overflow-x: hidden;
+  transition: 0.5s;
+  padding-top: 60px;
+  text-align:center;
+  opacity:0.9;
+ font-size: 16px;
+
+}
+
+.sidenav a {
+  padding: 8px 8px 8px 32px;
+  text-decoration: none;
+  font-size: 25px;
+  color: #818181;
+  display: block;
+  transition: 0.3s;
+
+}
+
+.sidenav a:hover{
+  color: #f1f1f1;
+}
+
+.sidenav .closebtn {
+  position: absolute;
+  top: 100;
+  right: 13px;
+  font-size: 36px;
+  margin-left: 50px;
+
+}
+
+@media screen and (max-height: 450px) {
+  .sidenav {padding-top: 15px;}
+  .sidenav a {font-size: 18px;}
+}
+
+@media (min-width: 481px) and (max-width: 650px) and (orientation: landscape) {
+ .closebtn {
+ top: 40px;
+ }
+}
+
+@media (min-width: 651px) and (max-width: 700px) and (orientation: landscape) {
+  .closebtn {
+ top: 40px;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 767px) and (orientation: landscape) {
+.closebtn {
+ top: 40px;
+  }
+}
+@media (min-width: 768px) and (max-width: 850px) and (orientation: landscape) {
+.closebtn {
+ top: 40px;
+  }
+}
+@media (min-width: 851px) and (max-width: 950px) and (orientation: landscape) {
+.closebtn {
+ top: 40px;
+  }
+}
+
+/* Reset Select */
+select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  -ms-appearance: none;
+  appearance: none;
+  outline: 0;
+  box-shadow: none;
+  border: 0 !important;
+  background: #2c3e50;
+  background-image: none;
+}
+/* Remove IE arrow */
+select::-ms-expand {
+  display: none;
+}
+/* Custom Select */
+.select {
+  position: relative;
+  left:280px;
+  top:65px;
+  display: flex;
+  width: 20em;
+  height: 3em;
+  line-height: 3;
+  background: #2c3e50;
+  overflow: hidden;
+  border-radius: .25em;
+}
+select {
+  flex: 1;
+  padding: 0 .5em;
+  color: #fff;
+  cursor: pointer;
+}
+/* Arrow */
+.select::after {
+  content: '\25BC';
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0 1em;
+  background: #34495e;
+  cursor: pointer;
+  pointer-events: none;
+  -webkit-transition: .25s all ease;
+  -o-transition: .25s all ease;
+  transition: .25s all ease;
+}
+/* Transition */
+.select:hover::after {
+  color: #f39c12;
+}
+
+.bubbly-button {
+  font-family: 'Helvetica', 'Arial', sans-serif;
+  display: inline-block;
+  font-size: 1em;
+  padding: 1em 2em;
+  margin-top: 100px;
+  margin-bottom: 60px;
+  -webkit-appearance: none;
+  appearance: none;
+  background-color: #ff0081;
+  color: #fff;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  position: absolute;
+  top: -39px;
+  left: 575px;
+  transition: transform ease-in 0.1s, box-shadow ease-in 0.25s;
+  box-shadow: 0 2px 25px rgba(255, 0, 130, 0.5);
+}
+.bubbly-button:focus {
+  outline: 0;
+}
+.bubbly-button:before, .bubbly-button:after {
+  position: absolute;
+  content: '';
+  display: block;
+  width: 140%;
+  height: 100%;
+  left: -20%;
+  z-index: -1000;
+  transition: all ease-in-out 0.5s;
+  background-repeat: no-repeat;
+}
+.bubbly-button:before {
+  display: none;
+  top: -75%;
+  background-image: radial-gradient(circle, #ff0081 20%, transparent 20%), radial-gradient(circle, transparent 20%, #ff0081 20%, transparent 30%), radial-gradient(circle, #ff0081 20%, transparent 20%), radial-gradient(circle, #ff0081 20%, transparent 20%), radial-gradient(circle, transparent 10%, #ff0081 15%, transparent 20%), radial-gradient(circle, #ff0081 20%, transparent 20%), radial-gradient(circle, #ff0081 20%, transparent 20%), radial-gradient(circle, #ff0081 20%, transparent 20%), radial-gradient(circle, #ff0081 20%, transparent 20%);
+  background-size: 10% 10%, 20% 20%, 15% 15%, 20% 20%, 18% 18%, 10% 10%, 15% 15%, 10% 10%, 18% 18%;
+}
+.bubbly-button:after {
+  display: none;
+  bottom: -75%;
+  background-image: radial-gradient(circle, #ff0081 20%, transparent 20%), radial-gradient(circle, #ff0081 20%, transparent 20%), radial-gradient(circle, transparent 10%, #ff0081 15%, transparent 20%), radial-gradient(circle, #ff0081 20%, transparent 20%), radial-gradient(circle, #ff0081 20%, transparent 20%), radial-gradient(circle, #ff0081 20%, transparent 20%), radial-gradient(circle, #ff0081 20%, transparent 20%);
+  background-size: 15% 15%, 20% 20%, 18% 18%, 20% 20%, 15% 15%, 10% 10%, 20% 20%;
+}
+.bubbly-button:active {
+  transform: scale(0.9);
+  background-color: #e60074;
+  box-shadow: 0 2px 25px rgba(255, 0, 130, 0.2);
+}
+.bubbly-button.animate:before {
+  display: block;
+  animation: topBubbles ease-in-out 0.75s forwards;
+}
+.bubbly-button.animate:after {
+  display: block;
+  animation: bottomBubbles ease-in-out 0.75s forwards;
+}
+
+@keyframes topBubbles {
+  0% {
+    background-position: 5% 90%, 10% 90%, 10% 90%, 15% 90%, 25% 90%, 25% 90%, 40% 90%, 55% 90%, 70% 90%;
+  }
+  50% {
+    background-position: 0% 80%, 0% 20%, 10% 40%, 20% 0%, 30% 30%, 22% 50%, 50% 50%, 65% 20%, 90% 30%;
+  }
+  100% {
+    background-position: 0% 70%, 0% 10%, 10% 30%, 20% -10%, 30% 20%, 22% 40%, 50% 40%, 65% 10%, 90% 20%;
+    background-size: 0% 0%, 0% 0%,  0% 0%,  0% 0%,  0% 0%,  0% 0%;
+  }
+}
+@keyframes bottomBubbles {
+  0% {
+    background-position: 10% -10%, 30% 10%, 55% -10%, 70% -10%, 85% -10%, 70% -10%, 70% 0%;
+  }
+  50% {
+    background-position: 0% 80%, 20% 80%, 45% 60%, 60% 100%, 75% 70%, 95% 60%, 105% 0%;
+  }
+  100% {
+    background-position: 0% 90%, 20% 90%, 45% 70%, 60% 110%, 75% 80%, 95% 70%, 110% 10%;
+    background-size: 0% 0%, 0% 0%,  0% 0%,  0% 0%,  0% 0%,  0% 0%;
+  }
+}
+
+@media (min-width: 320px) and (max-width: 400px) {
+.select {
+left:30px;
+top:65px;
+width:190px;
+
+}
+.bubbly-button {
+top: -39px;
+left: 235px;
+}
+}
+
+
+@media (min-width: 401px) and (max-width: 480px) {
+.select {
+left:40px;
+top:65px;
+width:220px;
+
+}
+.bubbly-button {
+top: -39px;
+left: 275px;
+
+}
+}
+
+@media (min-width: 481px) and (max-width: 650px) and (orientation: landscape) {
+.select {
+left:45px;
+top:65px;
+width:380px;
+
+}
+.bubbly-button {
+top: -39px;
+left: 445px;
+}
+}
+
+@media (min-width: 651px) and (max-width: 700px) and (orientation: landscape) {
+
+.select {
+left:40px;
+top:65px;
+width:420px;
+
+}
+.bubbly-button {
+width: 15%;
+height: 14%;
+top: -40px;
+left: 475px;
+
+}
+}
+
+@media (min-width: 701px) and (max-width: 767px) and (orientation: landscape) {
+
+.select {
+left:40px;
+top:65px;
+width:480px;
+
+}
+.bubbly-button {
+top: -40px;
+left: 535px;
+
+}
+}
+@media (min-width: 768px) and (max-width: 800px) {
+
+.select {
+left:40px;
+top:65px;
+width:480px;
+
+}
+.bubbly-button {
+top: -40px;
+left: 535px;
+
+}
+}
+
+@media (min-width: 800px) and (max-width: 880px) {
+
+.select {
+left:40px;
+top:65px;
+width:550px;
+
+}
+.bubbly-button {
+top: -40px;
+left: 605px;
+}
+}
+
+@media (min-width: 768px) and (max-width: 850px) and (orientation: landscape) {
+
+.select {
+left:40px;
+top:65px;
+width:550px;
+
+}
+.bubbly-button {
+top: -40px;
+left: 605px;
+
+}
+}
+
+@media (min-width: 851px) and (max-width: 950px) and (orientation: landscape) {
+
+  .select {
+left:40px;
+top:65px;
+width:630px;
+
+}
+.bubbly-button {
+top: -40px;
+left: 685px;
+
+}
+}
+
+#BellTable {
+    background: linear-gradient(to right, #c33764, #1d2671); /* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */
+  opacity:0.9;
+  height: 900px;
+  width:1100px;
+  overflow-x: hidden;
+  font-size: 15px;
+  
+}
+
+@media (min-width: 320px) and (max-width: 370px) {
+  #BellTable {
+height: 500px;
+width:370px;
+white-space: nowrap;
+margin-left: -40px;
+overflow: scroll;
+
+  }
+}
+
+@media (min-width: 371px) and (max-width: 400px) {
+  #BellTable {
+height: 530px;
+width:375px;
+white-space: nowrap;
+margin-left: -40px;
+overflow: scroll;
+
+  }
+}
+
+
+@media (min-width: 401px) and (max-width: 480px) {
+  #BellTable {
+height: 598px;
+width:415px;
+white-space: nowrap;
+margin-left: -40px;
+overflow: scroll;
+
+  }
+}
+
+@media (min-width: 481px) and (max-width: 650px) and (orientation: landscape) {
+  #BellTable {
+height: 225px;
+width:640px;
+white-space: nowrap;
+margin-left: -40px;
+overflow: scroll;
+
+  }
+}
+
+@media (min-width: 651px) and (max-width: 700px) and (orientation: landscape) {
+  #BellTable {
+height: 240px;
+width:667px;
+white-space: nowrap;
+margin-left: -40px;
+overflow: scroll;
+
+  }
+}
+
+@media (min-width: 701px) and (max-width: 767px) and (orientation: landscape) {
+  #BellTable {
+height: 279px;
+width:740px;
+white-space: nowrap;
+margin-left: -40px;
+overflow: scroll;
+
+  }
+}
+
+  @media (min-width: 768px) and (max-width: 790px) {
+  #BellTable {
+height: 765px;
+width:768px;
+white-space: nowrap;
+margin-left: -40px;
+overflow: scroll;
+
+  }
+}
+
+@media (min-width: 791px) and (max-width: 815px) {
+  #BellTable {
+height: 765px;
+width:800px;
+white-space: nowrap;
+margin-left: -40px;
+overflow: scroll;
+
+  }
+}
+
+@media (min-width: 816px) and (max-width: 880px) {
+  #BellTable {
+height: 765px;
+width:834px;
+white-space: nowrap;
+margin-left: -40px;
+overflow: scroll;
+
+  }
+}
+
+@media (min-width: 881px) and (max-width: 1024px) {
+  #BellTable {
+height: 840px;
+width:810px;
+white-space: nowrap;
+margin-left: -30px;
+overflow: scroll;
+
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1080px) and (orientation: landscape) {
+  #BellTable {
+height: 710px;
+width:834px;
+white-space: nowrap;
+margin-left: -40px;
+overflow: scroll;
+
+  }
+}
+
+@media (min-width: 1081px) and (max-width: 1199px) and (orientation: landscape) {
+  #BellTable {
+height: 775px;
+width:834px;
+white-space: nowrap;
+margin-left: -40px;
+overflow: scroll;
+
+  }
+}
+
+@media (min-width: 1200px) and (max-width: 1300px) and (orientation: landscape) {
+  #BellTable {
+height: 775px;
+width:1024px;
+white-space: nowrap;
+margin-left: -40px;
+
+  }
+}
+
+@media (min-width: 1301px) and (max-width: 1800px) and (orientation: landscape) {
+  #BellTable {
+height: 840px;
+width:1024px;
+white-space: nowrap;
+margin-left: -40px;
+
+  }
+}
+
+@media (min-width: 768px) and (max-width: 850px) and (orientation: landscape) {
+  #BellTable {
+height: 240px;
+width:815px;
+white-space: nowrap;
+margin-left: -40px;
+overflow: scroll;
+
+  }
+}
+
+@media (min-width: 851px) and (max-width: 950px) and (orientation: landscape) {
+  #BellTable {
+height: 280px;
+width:895px;
+white-space: nowrap;
+margin-left: -40px;
+overflow: scroll;
+
+  }
+}
+
+
+/* check box style in bell table */
+@supports (-webkit-appearance: none) or (-moz-appearance: none) {
+  input[type=checkbox],
+input[type=radio] {
+    --active: #275EFE;
+    --active-inner: #fff;
+    --focus: 2px rgba(39, 94, 254, .3);
+    --border: #BBC1E1;
+    --border-hover: #275EFE;
+    --background: #fff;
+    --disabled: #F6F8FF;
+    --disabled-inner: #E1E6F9;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    height: 21px;
+    outline: none;
+    display: inline-block;
+    vertical-align: top;
+    position: relative;
+    margin: 0;
+    cursor: pointer;
+    border: 1px solid var(--bc, var(--border));
+    background: var(--b, var(--background));
+    transition: background 0.3s, border-color 0.3s, box-shadow 0.2s;
+  }
+  input[type=checkbox]:after,
+input[type=radio]:after {
+    content: "";
+    display: block;
+    left: 0;
+    top: 0;
+    position: absolute;
+    transition: transform var(--d-t, 0.3s) var(--d-t-e, ease), opacity var(--d-o, 0.2s);
+  }
+  input[type=checkbox]:checked,
+input[type=radio]:checked {
+    --b: var(--active);
+    --bc: var(--active);
+    --d-o: .3s;
+    --d-t: .6s;
+    --d-t-e: cubic-bezier(.2, .85, .32, 1.2);
+  }
+  input[type=checkbox]:disabled,
+input[type=radio]:disabled {
+    --b: var(--disabled);
+    cursor: not-allowed;
+    opacity: 0.9;
+  }
+  input[type=checkbox]:disabled:checked,
+input[type=radio]:disabled:checked {
+    --b: var(--disabled-inner);
+    --bc: var(--border);
+  }
+  input[type=checkbox]:disabled + label,
+input[type=radio]:disabled + label {
+    cursor: not-allowed;
+  }
+  input[type=checkbox]:hover:not(:checked):not(:disabled),
+input[type=radio]:hover:not(:checked):not(:disabled) {
+    --bc: var(--border-hover);
+  }
+  input[type=checkbox]:focus,
+input[type=radio]:focus {
+    box-shadow: 0 0 0 var(--focus);
+  }
+  input[type=checkbox]:not(.switch),
+input[type=radio]:not(.switch) {
+    width: 21px;
+  }
+  input[type=checkbox]:not(.switch):after,
+input[type=radio]:not(.switch):after {
+    opacity: var(--o, 0);
+  }
+  input[type=checkbox]:not(.switch):checked,
+input[type=radio]:not(.switch):checked {
+    --o: 1;
+  }
+  input[type=checkbox] + label,
+input[type=radio] + label {
+    font-size: 14px;
+    line-height: 21px;
+    display: inline-block;
+    vertical-align: top;
+    cursor: pointer;
+    margin-left: 4px;
+  }
+
+  input[type=checkbox]:not(.switch) {
+    border-radius: 7px;
+  }
+  input[type=checkbox]:not(.switch):after {
+    width: 5px;
+    height: 9px;
+    border: 2px solid var(--active-inner);
+    border-top: 0;
+    border-left: 0;
+    left: 7px;
+    top: 4px;
+    transform: rotate(var(--r, 20deg));
+  }
+  input[type=checkbox]:not(.switch):checked {
+    --r: 43deg;
+  }
+  input[type=checkbox].switch {
+    width: 38px;
+    border-radius: 11px;
+  }
+  input[type=checkbox].switch:after {
+    left: 2px;
+    top: 2px;
+    border-radius: 50%;
+    width: 15px;
+    height: 15px;
+    background: var(--ab, var(--border));
+    transform: translateX(var(--x, 0));
+  }
+  input[type=checkbox].switch:checked {
+    --ab: var(--active-inner);
+    --x: 17px;
+  }
+  input[type=checkbox].switch:disabled:not(:checked):after {
+    opacity: 0.6;
+  }
+
+  input[type=radio] {
+    border-radius: 50%;
+  }
+  input[type=radio]:after {
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: var(--active-inner);
+    opacity: 0;
+    transform: scale(var(--s, 0.7));
+  }
+  input[type=radio]:checked {
+    --s: .5;
+  }
+}
+
+@media (min-width: 320px) and (max-width: 600px) {
+#table12 {
+font-size: 9px;
+
+}
+}
+
+@media (min-width: 481px) and (max-width: 1000px) and (orientation: landscape) {
+#table12 {
+position:relative;
+top:35px;
+
+}
+}
+
+@media (min-width: 320px) and (max-width: 1000px) {
+  #button1111 {
+    left:-55px;
+
+  }
+}
