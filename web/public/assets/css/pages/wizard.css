@@ -373,28 +373,28 @@ input[type=radio] + label {
   }
 }
 
-#checkbox {
+#brandMikrotik {
 position:absolute;
 left:850px;
 top:235px;
 
 }
 
-#checkbox2 {
+#brandMimosa {
 position:absolute;
 left:1020px;
 top:235px;
 
 }
 
-#label {
+#brandMikrotikLabel {
 position:absolute;
 left:780px;
 top:235px;
 
 }
 
-#label2 {
+#brandMimosaLabel {
 position:absolute;
 left:1050px;
 top:235px;
@@ -484,21 +484,21 @@ left:910px;
   transform: scaleX(1);
   transition: all 0.1s ease;
 }
-#inp1 {
+#fieldIp {
 position:absolute;
 top:350px;
 left:811px;
 
 }
 
-#inp2 {
+#fieldSnmpVersion {
 position:absolute;
 top:450px;
 left:950px;
 
 }
 
-#inp3 {
+#fieldSnmpCommunity {
 position:absolute;
 top:450px;
 left:650px;
@@ -522,6 +522,15 @@ transform: translate(-50%, -50%);
   padding: 10px;
   letter-spacing: 2px;
   transition: all .25s;
+
+  /* This was an <a> that submitted the form through an onclick handler, so it
+     needed no reset. It is a real submit button now - which works without
+     JavaScript - but arrives with the browser's own background and side
+     borders. */
+  background: none;
+  border-left: 0;
+  border-right: 0;
+  cursor: pointer;
 }
 
 #button1:hover{
@@ -549,25 +558,25 @@ left:140px;
 
 }
 
-#checkbox {
+#brandMikrotik {
 left:130px;
 top:200px;
 
 }
 
-#checkbox2 {
+#brandMimosa {
 left:200px;
 top:200px;
 
 }
 
-#label {
+#brandMikrotikLabel {
 left:60px;
 top:200px;
 
 }
 
-#label2 {
+#brandMimosaLabel {
 left:230px;
 top:200px;
 
@@ -579,20 +588,20 @@ left:140px;
 
 }
 
-#inp1 {
+#fieldIp {
 top:310px;
 left:111px;
 width:150px;
 
 }
 
-#inp2 {
+#fieldSnmpVersion {
 top:400px;
 left:31px;
 width:150px;
 
 }
-#inp3 {
+#fieldSnmpCommunity {
 top:400px;
 left:191px;
 width:150px;
@@ -631,25 +640,25 @@ left:160px;
 
 }
 
-#checkbox {
+#brandMikrotik {
 left:150px;
 top:200px;
 
 }
 
-#checkbox2 {
+#brandMimosa {
 left:220px;
 top:200px;
 
 }
 
-#label {
+#brandMikrotikLabel {
 left:80px;
 top:200px;
 
 }
 
-#label2 {
+#brandMimosaLabel {
 left:250px;
 top:200px;
 
@@ -661,20 +670,20 @@ left:160px;
 
 }
 
-#inp1 {
+#fieldIp {
 top:310px;
 left:131px;
 width:150px;
 
 }
 
-#inp2 {
+#fieldSnmpVersion {
 top:400px;
 left:51px;
 width:150px;
 
 }
-#inp3 {
+#fieldSnmpCommunity {
 top:400px;
 left:211px;
 width:150px;
@@ -713,25 +722,25 @@ left:280px;
 
 }
 
-#checkbox {
+#brandMikrotik {
 left:270px;
 top:200px;
 
 }
 
-#checkbox2 {
+#brandMimosa {
 left:340px;
 top:200px;
 
 }
 
-#label {
+#brandMikrotikLabel {
 left:202px;
 top:200px;
 
 }
 
-#label2 {
+#brandMimosaLabel {
 left:365px;
 top:200px;
 
@@ -743,20 +752,20 @@ left:280px;
 
 }
 
-#inp1 {
+#fieldIp {
 top:310px;
 left:221px;
 width:200px;
 
 }
 
-#inp2 {
+#fieldSnmpVersion {
 top:400px;
 left:111px;
 width:200px;
 
 }
-#inp3 {
+#fieldSnmpCommunity {
 top:400px;
 left:321px;
 width:200px;
@@ -795,25 +804,25 @@ left:300px;
 
 }
 
-#checkbox {
+#brandMikrotik {
 left:290px;
 top:200px;
 
 }
 
-#checkbox2 {
+#brandMimosa {
 left:360px;
 top:200px;
 
 }
 
-#label {
+#brandMikrotikLabel {
 left:222px;
 top:200px;
 
 }
 
-#label2 {
+#brandMimosaLabel {
 left:385px;
 top:200px;
 
@@ -825,20 +834,20 @@ left:300px;
 
 }
 
-#inp1 {
+#fieldIp {
 top:310px;
 left:241px;
 width:200px;
 
 }
 
-#inp2 {
+#fieldSnmpVersion {
 top:400px;
 left:131px;
 width:200px;
 
 }
-#inp3 {
+#fieldSnmpCommunity {
 top:400px;
 left:341px;
 width:200px;
@@ -877,25 +886,25 @@ left:330px;
 
 }
 
-#checkbox {
+#brandMikrotik {
 left:320px;
 top:200px;
 
 }
 
-#checkbox2 {
+#brandMimosa {
 left:390px;
 top:200px;
 
 }
 
-#label {
+#brandMikrotikLabel {
 left:252px;
 top:200px;
 
 }
 
-#label2 {
+#brandMimosaLabel {
 left:415px;
 top:200px;
 
@@ -907,20 +916,20 @@ left:330px;
 
 }
 
-#inp1 {
+#fieldIp {
 top:310px;
 left:271px;
 width:200px;
 
 }
 
-#inp2 {
+#fieldSnmpVersion {
 top:400px;
 left:161px;
 width:200px;
 
 }
-#inp3 {
+#fieldSnmpCommunity {
 top:400px;
 left:371px;
 width:200px;
@@ -959,25 +968,25 @@ left:360px;
 
 }
 
-#checkbox {
+#brandMikrotik {
 left:350px;
 top:200px;
 
 }
 
-#checkbox2 {
+#brandMimosa {
 left:420px;
 top:200px;
 
 }
 
-#label {
+#brandMikrotikLabel {
 left:282px;
 top:200px;
 
 }
 
-#label2 {
+#brandMimosaLabel {
 left:445px;
 top:200px;
 
@@ -989,20 +998,20 @@ left:360px;
 
 }
 
-#inp1 {
+#fieldIp {
 top:310px;
 left:281px;
 width:250px;
 
 }
 
-#inp2 {
+#fieldSnmpVersion {
 top:400px;
 left:135px;
 width:250px;
 
 }
-#inp3 {
+#fieldSnmpCommunity {
 top:400px;
 left:420px;
 width:250px;
@@ -1041,25 +1050,25 @@ left:380px;
 
 }
 
-#checkbox {
+#brandMikrotik {
 left:370px;
 top:200px;
 
 }
 
-#checkbox2 {
+#brandMimosa {
 left:440px;
 top:200px;
 
 }
 
-#label {
+#brandMikrotikLabel {
 left:302px;
 top:200px;
 
 }
 
-#label2 {
+#brandMimosaLabel {
 left:465px;
 top:200px;
 
@@ -1071,20 +1080,20 @@ left:380px;
 
 }
 
-#inp1 {
+#fieldIp {
 top:310px;
 left:301px;
 width:250px;
 
 }
 
-#inp2 {
+#fieldSnmpVersion {
 top:400px;
 left:155px;
 width:250px;
 
 }
-#inp3 {
+#fieldSnmpCommunity {
 top:400px;
 left:440px;
 width:250px;
@@ -1124,25 +1133,25 @@ left:380px;
 
 }
 
-#checkbox {
+#brandMikrotik {
 left:370px;
 top:200px;
 
 }
 
-#checkbox2 {
+#brandMimosa {
 left:440px;
 top:200px;
 
 }
 
-#label {
+#brandMikrotikLabel {
 left:302px;
 top:200px;
 
 }
 
-#label2 {
+#brandMimosaLabel {
 left:465px;
 top:200px;
 
@@ -1154,20 +1163,20 @@ left:380px;
 
 }
 
-#inp1 {
+#fieldIp {
 top:310px;
 left:301px;
 width:250px;
 
 }
 
-#inp2 {
+#fieldSnmpVersion {
 top:400px;
 left:155px;
 width:250px;
 
 }
-#inp3 {
+#fieldSnmpCommunity {
 top:400px;
 left:440px;
 width:250px;
@@ -1206,25 +1215,25 @@ left:495px;
 
 }
 
-#checkbox {
+#brandMikrotik {
 left:470px;
 top:200px;
 
 }
 
-#checkbox2 {
+#brandMimosa {
 left:560px;
 top:200px;
 
 }
 
-#label {
+#brandMikrotikLabel {
 left:400px;
 top:200px;
 
 }
 
-#label2 {
+#brandMimosaLabel {
 left:588px;
 top:200px;
 
@@ -1236,20 +1245,20 @@ left:492px;
 
 }
 
-#inp1 {
+#fieldIp {
 top:310px;
 left:411px;
 width:250px;
 
 }
 
-#inp2 {
+#fieldSnmpVersion {
 top:400px;
 left:275px;
 width:250px;
 
 }
-#inp3 {
+#fieldSnmpCommunity {
 top:400px;
 left:540px;
 width:250px;
@@ -1288,25 +1297,25 @@ left:475px;
 
 }
 
-#checkbox {
+#brandMikrotik {
 left:450px;
 top:200px;
 
 }
 
-#checkbox2 {
+#brandMimosa {
 left:540px;
 top:200px;
 
 }
 
-#label {
+#brandMikrotikLabel {
 left:380px;
 top:200px;
 
 }
 
-#label2 {
+#brandMimosaLabel {
 left:568px;
 top:200px;
 
@@ -1318,20 +1327,20 @@ left:472px;
 
 }
 
-#inp1 {
+#fieldIp {
 top:310px;
 left:391px;
 width:250px;
 
 }
 
-#inp2 {
+#fieldSnmpVersion {
 top:400px;
 left:255px;
 width:250px;
 
 }
-#inp3 {
+#fieldSnmpCommunity {
 top:400px;
 left:520px;
 width:250px;
@@ -1370,25 +1379,25 @@ left:515px;
 
 }
 
-#checkbox {
+#brandMikrotik {
 left:490px;
 top:200px;
 
 }
 
-#checkbox2 {
+#brandMimosa {
 left:580px;
 top:200px;
 
 }
 
-#label {
+#brandMikrotikLabel {
 left:420px;
 top:200px;
 
 }
 
-#label2 {
+#brandMimosaLabel {
 left:608px;
 top:200px;
 
@@ -1400,20 +1409,20 @@ left:512px;
 
 }
 
-#inp1 {
+#fieldIp {
 top:310px;
 left:431px;
 width:250px;
 
 }
 
-#inp2 {
+#fieldSnmpVersion {
 top:400px;
 left:295px;
 width:250px;
 
 }
-#inp3 {
+#fieldSnmpCommunity {
 top:400px;
 left:560px;
 width:250px;
@@ -1452,25 +1461,25 @@ left:595px;
 
 }
 
-#checkbox {
+#brandMikrotik {
 left:570px;
 top:200px;
 
 }
 
-#checkbox2 {
+#brandMimosa {
 left:660px;
 top:200px;
 
 }
 
-#label {
+#brandMikrotikLabel {
 left:500px;
 top:200px;
 
 }
 
-#label2 {
+#brandMimosaLabel {
 left:688px;
 top:200px;
 
@@ -1482,20 +1491,20 @@ left:592px;
 
 }
 
-#inp1 {
+#fieldIp {
 top:310px;
 left:511px;
 width:250px;
 
 }
 
-#inp2 {
+#fieldSnmpVersion {
 top:400px;
 left:375px;
 width:250px;
 
 }
-#inp3 {
+#fieldSnmpCommunity {
 top:400px;
 left:640px;
 width:250px;
@@ -1535,25 +1544,25 @@ left:645px;
 
 }
 
-#checkbox {
+#brandMikrotik {
 left:620px;
 top:200px;
 
 }
 
-#checkbox2 {
+#brandMimosa {
 left:710px;
 top:200px;
 
 }
 
-#label {
+#brandMikrotikLabel {
 left:550px;
 top:200px;
 
 }
 
-#label2 {
+#brandMimosaLabel {
 left:738px;
 top:200px;
 
@@ -1565,20 +1574,20 @@ left:642px;
 
 }
 
-#inp1 {
+#fieldIp {
 top:310px;
 left:561px;
 width:250px;
 
 }
 
-#inp2 {
+#fieldSnmpVersion {
 top:400px;
 left:425px;
 width:250px;
 
 }
-#inp3 {
+#fieldSnmpCommunity {
 top:400px;
 left:690px;
 width:250px;
@@ -1617,25 +1626,25 @@ left:410px;
 
 }
 
-#checkbox {
+#brandMikrotik {
 left:400px;
 top:200px;
 
 }
 
-#checkbox2 {
+#brandMimosa {
 left:470px;
 top:200px;
 
 }
 
-#label {
+#brandMikrotikLabel {
 left:332px;
 top:200px;
 
 }
 
-#label2 {
+#brandMimosaLabel {
 left:495px;
 top:200px;
 
@@ -1647,20 +1656,20 @@ left:410px;
 
 }
 
-#inp1 {
+#fieldIp {
 top:310px;
 left:331px;
 width:250px;
 
 }
 
-#inp2 {
+#fieldSnmpVersion {
 top:400px;
 left:185px;
 width:250px;
 
 }
-#inp3 {
+#fieldSnmpCommunity {
 top:400px;
 left:470px;
 width:250px;

@@ -20,13 +20,16 @@ $historyRows  = [];
 $historyLabel = '';
 $searched     = false;
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST'
-    && (isset($_POST['history_search']) || isset($_POST['hour_search']))) {
-    csrf_verify();
+// Searches are GET, not POST. A search reads; it changes nothing, so it needs
+// no CSRF token, the result can be linked to or bookmarked, and reloading the
+// page does not raise a resubmission prompt. The original posted its searches
+// and then tried to suppress the prompt with history.replaceState(), which
+// rewrites the address bar but does not stop the browser re-posting.
+if (isset($_GET['history_search']) || isset($_GET['hour_search'])) {
     $searched = true;
 
-    if (isset($_POST['history_search'])) {
-        $term = trim((string) $_POST['history_search']);
+    if (isset($_GET['history_search'])) {
+        $term = trim((string) $_GET['history_search']);
         $historyLabel = $term;
 
         $historyRows = db_all(
@@ -38,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'
             [$term, $term, $term]
         );
     } else {
-        $hour = (string) $_POST['hour_search'];
+        $hour = (string) $_GET['hour_search'];
 
         if (ctype_digit($hour) && (int) $hour >= 0 && (int) $hour <= 23) {
             $historyLabel = sprintf('%02d:00', (int) $hour);

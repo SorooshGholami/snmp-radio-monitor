@@ -28,7 +28,10 @@ $alertSeries = [
 ];
 
 layout_header('Dashboard', 'dashboard', [
-    'pageCss'    => 'pages/dashboard.css',
+    // search-chart.css styles the device chart panel. The page it came from
+    // linked its own stylesheet from the middle of the document body; it
+    // belongs in the head with the rest.
+    'pageCss'    => ['pages/dashboard.css', 'pages/search-chart.css'],
     'showSearch' => true,
 ]);
 ?>
@@ -37,10 +40,10 @@ layout_header('Dashboard', 'dashboard', [
       <div class="modal modal-search fade" id="historySearchModal" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog" role="document">
           <div class="modal-content">
-            <form method="post" action="<?= e(base_path('dashboard.php')) ?>">
-              <?= csrf_field() ?>
+            <form method="get" action="<?= e(base_path('dashboard.php')) ?>">
               <div class="modal-header">
                 <input name="history_search" type="text" class="form-control"
+                       value="<?= e((string) ($_GET['history_search'] ?? '')) ?>"
                        placeholder="IP address, identity or date (2021-06-03)" required>
                 <button type="submit" class="btn btn-primary">Search</button>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -56,10 +59,10 @@ layout_header('Dashboard', 'dashboard', [
       <div class="modal modal-search fade" id="chartSearchModal" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog" role="document">
           <div class="modal-content">
-            <form method="post" action="<?= e(base_path('dashboard.php')) ?>">
-              <?= csrf_field() ?>
+            <form method="get" action="<?= e(base_path('dashboard.php')) ?>">
               <div class="modal-header">
                 <input name="chart_search" type="text" class="form-control"
+                       value="<?= e((string) ($_GET['chart_search'] ?? '')) ?>"
                        placeholder="IP address or identity" required>
                 <button type="submit" class="btn btn-primary">Search</button>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -74,13 +77,17 @@ layout_header('Dashboard', 'dashboard', [
       <div class="content">
 
         <!-- Search history by hour of day -->
-        <form method="post" action="<?= e(base_path('dashboard.php')) ?>" class="hour-search">
-          <?= csrf_field() ?>
+        <form method="get" action="<?= e(base_path('dashboard.php')) ?>" class="hour-search">
           <div class="select">
             <select name="hour_search" id="hourSelect" required>
-              <option value="" selected disabled>Search by hour</option>
+              <option value="" disabled<?= isset($_GET['hour_search']) ? '' : ' selected' ?>>
+                Search by hour
+              </option>
 <?php for ($hour = 0; $hour < 24; $hour++): ?>
-              <option value="<?= $hour ?>"><?= sprintf('%02d:00', $hour) ?></option>
+              <option value="<?= $hour ?>"
+                      <?= (string) ($_GET['hour_search'] ?? '') === (string) $hour ? 'selected' : '' ?>>
+                <?= sprintf('%02d:00', $hour) ?>
+              </option>
 <?php endfor; ?>
             </select>
           </div>

@@ -91,6 +91,18 @@ $interfaces = db_all(
     [$ip]
 );
 
+$brand = (string) db_value(
+    'SELECT Brand FROM Devices WHERE IP = ? AND Brand IS NOT NULL LIMIT 1',
+    [$ip]
+);
+
+// The speeds the device is currently reporting, shown alongside the form so
+// the operator has real numbers to enter expected values against.
+$reportedSpeeds = implode(', ', array_filter(array_map(
+    static fn (array $row): string => (string) ($row['IfSpeed'] ?? ''),
+    $interfaces
+)));
+
 wizard_header(
     'Port Speed',
     'Pick the interfaces to watch and the speed each should be running at.',
@@ -99,9 +111,19 @@ wizard_header(
 );
 ?>
 
-  <p class="device-summary">
-    <span id="ip"><?= e($ip) ?></span>
+<?php
+// Brand, address and the reported speeds, each in the element the stylesheet
+// positions. These were dropped when the page was rebuilt and are restored:
+// choosing an expected speed without being shown the current one is guesswork.
+?>
+  <p><span id="device"><?= e($brand) ?></span></p>
+  <p><span id="ip"><?= e($ip) ?></span></p>
+<?php if ($reportedSpeeds !== ''): ?>
+  <p>
+    <strong id="portspeed2">Port Speed:</strong>&nbsp;
+    <span id="portspeed"><?= e($reportedSpeeds) ?></span>
   </p>
+<?php endif; ?>
 
 <?= errors_to_html($errors) ?>
 
@@ -115,6 +137,8 @@ wizard_header(
     <a class="btn btn-secondary" href="<?= e(base_path('device-new.php')) ?>">Start over</a>
   </div>
 <?php else: ?>
+
+  <p><strong id="Interface2">Interface:</strong></p>
 
   <form method="post" action="<?= e(base_path('device-interfaces.php')) ?>">
     <?= csrf_field() ?>

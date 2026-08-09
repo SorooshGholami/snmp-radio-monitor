@@ -182,13 +182,6 @@
   color: #fff;
 }
 
-.brand-choice {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  margin-bottom: 1rem;
-}
-
 .device-summary {
   text-align: center;
   font-size: 1.1rem;

@@ -19,13 +19,12 @@ declare(strict_types=1);
 /** Time windows offered above each chart, in days. null means everything. */
 const CHART_WINDOWS = ['all' => null, 'd6' => 6, 'd5' => 5, 'd4' => 4, 'd3' => 3, 'd2' => 2, 'd1' => 1];
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_POST['chart_search'])) {
+// GET rather than POST: see the note in search-history.php.
+if (!isset($_GET['chart_search'])) {
     return;
 }
 
-csrf_verify();
-
-$term = trim((string) $_POST['chart_search']);
+$term = trim((string) $_GET['chart_search']);
 
 $portSpeed = [];
 $signal    = [];

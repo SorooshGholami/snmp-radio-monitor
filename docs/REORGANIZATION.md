@@ -210,6 +210,13 @@ followed by a second redirect that cancelled the first.
   and `htmlentities()` on the way into the database, which mangled stored values
   and still missed places where they were echoed. It happens at output now.
 - **No indexes** beyond primary keys, so every history search was a full scan.
+- **The page stylesheets position everything absolutely, by element id.** That
+  makes markup and stylesheet a matched pair: rename an id in one and the page
+  falls apart. Where a page was rebuilt, the ids in both were renamed together
+  to something meaningful — `#checkbox`/`#checkbox2` to `#brandMikrotik`/
+  `#brandMimosa`, `#inp1`/`#inp2`/`#inp3` to `#fieldIp`/`#fieldSnmpVersion`/
+  `#fieldSnmpCommunity`, `#input1`/`#input2`/`#input3` to
+  `#fieldCurrentPassword`/`#fieldNewPassword`/`#fieldConfirmPassword`.
 
 ---
 
@@ -239,6 +246,15 @@ Nothing above alters what the system does. These do:
    the 2nd of each month.
 10. **Sample data uses documentation-range addresses.** If you loaded the old
     dumps, the poller would have started pinging `192.168.88.1`.
+11. **Searches are GET requests instead of POST.** A search changes nothing, so
+    it needs no CSRF token, its results can be linked to, and reloading the page
+    no longer raises a "resend form data" prompt. The original posted its
+    searches and tried to suppress that prompt with `history.replaceState()`,
+    which rewrites the address bar but does not stop the browser re-posting.
+12. **The settings page is an ordinary card** in the dashboard chrome rather
+    than a single floating input. Its old stylesheet is deleted: it styled bare
+    `form`, `input`, `label` and `*`, so loading it now would have restyled
+    every input on the page including the shared alert menu's checkboxes.
 
 ---
 

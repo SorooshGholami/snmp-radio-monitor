@@ -137,8 +137,9 @@ cp config/snmp-monitor.conf.example config/snmp-monitor.conf
 $EDITOR config/snmp-monitor.conf
 ```
 
-At minimum set `DB_PASSWORD` and `APP_ROOT`. Every option is documented in the
-file itself.
+At minimum set `DB_PASSWORD`. Every option is documented in the file itself.
+There is no install path to configure — the scripts and the PHP both locate the
+project from their own position on disk.
 
 Then lock it down. It holds the database password and is read by both the web
 server and the monitoring user:
@@ -291,8 +292,7 @@ can `source` it directly.
 |---|---|---|
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` | | Database connection |
 | `DB_DEVICE_SCHEMA`, `DB_USER_SCHEMA` | | The two schema names |
-| `APP_ROOT` | `/opt/snmp-monitor` | Where the project is installed |
-| `RUNTIME_DIR` | `$APP_ROOT/var` | PID files and service logs |
+| `RUNTIME_DIR` | `<project>/var` | PID files and service logs |
 | `WEB_BASE_PATH` | `/` | URL path the interface is served under |
 | `SESSION_TIMEOUT_SECONDS` | `1800` | Idle timeout before sign-out |
 | `LOGIN_MAX_ATTEMPTS` | `3` | Failed logins allowed per address |

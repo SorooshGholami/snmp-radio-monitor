@@ -63,13 +63,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 
 <body>
-  <div class="context">
-    <h1 class="text">Change Password</h1>
-<?php if (must_change_password()): ?>
-    <h2 class="text1">This account still has its initial password. Please choose a new one.</h2>
-<?php endif; ?>
-  </div>
-
+<?php
+// This page is laid out entirely by absolute pixel positioning keyed on the
+// element ids below, so the markup and change-password.css have to agree on
+// them. The three fields keep the div-wrapper-plus-line structure the
+// stylesheet was written around: its bare `input` rule sizes every input to
+// fill its container, so an unwrapped input would stretch across the page and
+// the three would land on top of each other.
+?>
 <?php if ($saved): ?>
   <div class="alert alert-success" role="alert">
     Your password has been changed.
@@ -78,29 +79,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php else: ?>
 <?= errors_to_html($errors) ?>
 
+<?php if (must_change_password()): ?>
+  <div class="alert alert-warning" role="alert">
+    This account still has its initial password. Please choose a new one.
+  </div>
+<?php endif; ?>
+
   <form id="changePasswordForm" action="<?= e(base_path('change-password.php')) ?>" method="post">
     <?= csrf_field() ?>
 
-    <input name="current_password" type="password" placeholder="Current Password"
-           minlength="8" maxlength="15" autocomplete="current-password" required>
+    <button id="submitButton" class="glow-on-hover" type="submit">Change My Password</button>
 
-    <input name="new_password" type="password" id="validationPassword" placeholder="New Password"
-           pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@_])[A-Za-z\d@_]{8,15}$"
-           minlength="8" maxlength="15" autocomplete="new-password" required>
-
-    <div class="progress" style="height: 5px;">
-      <div id="progressbar" class="progress-bar progress-bar-striped progress-bar-animated"
-           role="progressbar" style="width: 10%;"
-           aria-valuenow="10" aria-valuemin="0" aria-valuemax="100"></div>
+    <div id="fieldCurrentPassword" class="field">
+      <input name="current_password" type="password" placeholder="Current Password"
+             minlength="8" maxlength="15" autocomplete="current-password" required>
+      <div class="line"></div>
     </div>
 
-    <input name="confirm_password" type="password" placeholder="Confirm New Password"
-           pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@_])[A-Za-z\d@_]{8,15}$"
-           minlength="8" maxlength="15" autocomplete="new-password" required>
+    <div id="fieldNewPassword" class="field">
+      <input name="new_password" type="password" placeholder="New Password"
+             pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@_])[A-Za-z\d@_]{8,15}$"
+             minlength="8" maxlength="15" autocomplete="new-password" required>
+      <div class="line"></div>
+    </div>
 
-    <button type="submit" class="btn btn-success">Change password</button>
+    <div id="fieldConfirmPassword" class="field">
+      <input name="confirm_password" type="password" placeholder="Confirm New Password"
+             pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@_])[A-Za-z\d@_]{8,15}$"
+             minlength="8" maxlength="15" autocomplete="new-password" required>
+      <div class="line"></div>
+    </div>
   </form>
 <?php endif; ?>
+
+  <h1 id="pageHeading">Change Password</h1>
 
   <p class="back-link"><a href="<?= e(base_path('dashboard.php')) ?>">Back to dashboard</a></p>
 

@@ -16,8 +16,18 @@ require_once APP_DIR . '/views/wizard.php';
 
 require_login();
 
-/** Device brands with SNMP support in check-device.sh. */
-const SUPPORTED_BRANDS = ['Mikrotik', 'Mimosa'];
+/**
+ * Device brands with SNMP support in check-device.sh, mapped to the element
+ * ids the stylesheet positions them by.
+ *
+ * The layout is absolute pixel positioning driven entirely by id, so markup and
+ * stylesheet have to agree on the names. They are declared together here rather
+ * than being spelled out twice.
+ */
+const SUPPORTED_BRANDS = [
+    'Mikrotik' => 'brandMikrotik',
+    'Mimosa'   => 'brandMimosa',
+];
 
 /** @var list<string> $errors */
 $errors    = [];
@@ -29,7 +39,7 @@ $community = trim((string) ($_POST['snmp_community'] ?? ''));
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
 
-    if (!in_array($brand, SUPPORTED_BRANDS, true)) {
+    if (!array_key_exists($brand, SUPPORTED_BRANDS)) {
         $errors[] = 'Choose one device brand.';
     }
 
@@ -76,30 +86,35 @@ wizard_header(
     <?= csrf_field() ?>
 
     <h2 class="text2">Brand</h2>
-    <div class="brand-choice">
-<?php foreach (SUPPORTED_BRANDS as $index => $option): ?>
-      <input type="radio" id="brand<?= $index ?>" name="brand" value="<?= e($option) ?>"
-             <?= $brand === $option ? 'checked' : '' ?> required>
-      <label for="brand<?= $index ?>"><?= e($option) ?></label>
+
+<?php
+    // Radio buttons rather than the original pair of checkboxes, which could
+    // both be ticked and relied on a JavaScript handler to untick the other.
+    // Exclusivity is what radio buttons are for, and it holds with scripting
+    // off. The ids match the stylesheet, which positions this page by id.
+    foreach (SUPPORTED_BRANDS as $option => $elementId):
+?>
+    <input type="radio" id="<?= e($elementId) ?>" name="brand" value="<?= e($option) ?>"
+           <?= $brand === $option ? 'checked' : '' ?> required>
+    <label for="<?= e($elementId) ?>" id="<?= e($elementId) ?>Label"><?= e($option) ?></label>
 <?php endforeach; ?>
-    </div>
 
     <h2 class="text3">Device</h2>
 
-    <label for="ip" class="inp">
+    <label for="ip" class="inp" id="fieldIp">
       <input type="text" id="ip" name="ip" placeholder="&nbsp;" value="<?= e($ip) ?>" required>
       <span class="label">IP Address</span>
       <span class="focus-bg"></span>
     </label>
 
-    <label for="snmp_version" class="inp">
+    <label for="snmp_version" class="inp" id="fieldSnmpVersion">
       <input type="text" id="snmp_version" name="snmp_version" placeholder="&nbsp;"
              value="<?= e($version) ?>" required>
-      <span class="label">SNMP Version (1, 2c or 3)</span>
+      <span class="label">SNMP Version</span>
       <span class="focus-bg"></span>
     </label>
 
-    <label for="snmp_community" class="inp">
+    <label for="snmp_community" class="inp" id="fieldSnmpCommunity">
       <input type="text" id="snmp_community" name="snmp_community" placeholder="&nbsp;"
              value="<?= e($community) ?>" maxlength="20" required>
       <span class="label">SNMP Community</span>

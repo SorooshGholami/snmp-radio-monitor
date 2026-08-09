@@ -39,7 +39,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-layout_header('Set Mail', 'settings', ['pageCss' => 'pages/settings.css']);
+// No page stylesheet. The old settings page was a single floating input
+// positioned by hand, and its stylesheet styled bare `form`, `input` and
+// `label` elements plus `*`. Loading it now would restyle every input on the
+// page, including the checkboxes in the shared alert menu. This page is an
+// ordinary card, which the theme already styles.
+layout_header('Set Mail', 'settings');
 ?>
 
       <div class="content">

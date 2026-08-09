@@ -36,11 +36,11 @@ function layout_navigation(): array
  *
  * @param string               $title   Text for the browser title bar.
  * @param string               $active  Key from layout_navigation() to highlight.
- * @param array{pageCss?: string, showSearch?: bool, showAlerts?: bool} $options
+ * @param array{pageCss?: string|list<string>, showSearch?: bool, showAlerts?: bool} $options
  */
 function layout_header(string $title, string $active = '', array $options = []): void
 {
-    $pageCss    = $options['pageCss']    ?? null;
+    $pageCss    = (array) ($options['pageCss'] ?? []);
     $showSearch = $options['showSearch'] ?? false;
     $showAlerts = $options['showAlerts'] ?? true;
     ?>
@@ -59,9 +59,9 @@ function layout_header(string $title, string $active = '', array $options = []):
   <link href="<?= e(base_path('assets/css/black-dashboard.css?v=1.0.0')) ?>" rel="stylesheet">
   <link href="<?= e(base_path('assets/css/theme-extras.css')) ?>" rel="stylesheet">
   <link href="<?= e(base_path('assets/css/app.css')) ?>" rel="stylesheet">
-<?php if ($pageCss !== null): ?>
-  <link href="<?= e(base_path('assets/css/' . $pageCss)) ?>" rel="stylesheet">
-<?php endif; ?>
+<?php foreach ($pageCss as $stylesheet): ?>
+  <link href="<?= e(base_path('assets/css/' . $stylesheet)) ?>" rel="stylesheet">
+<?php endforeach; ?>
 </head>
 
 <body>

@@ -38,14 +38,16 @@ DB_USER_SCHEMA="User_Information"
 
 
 # --- Paths ----------------------------------------------------------------
-# Absolute path to the directory containing config/, monitor/ and web/.
-# The monitoring scripts derive everything else from this.
-
-APP_ROOT="/opt/snmp-monitor"
-
-# Directory for runtime state (PID files, logs). Must be writable by the user
-# running the monitoring scripts.
-RUNTIME_DIR="/opt/snmp-monitor/var"
+# The scripts and the PHP both locate the installation from their own position
+# on disk, so there is no install path to configure. The project can be moved
+# or checked out anywhere and will still find itself.
+#
+# Runtime state - PID files and service logs - goes in var/ inside the project
+# by default. Uncomment and set this only to put it somewhere else, such as
+# /var/log. Whatever it points at must be writable by the user running the
+# monitoring scripts.
+#
+#RUNTIME_DIR="/var/lib/snmp-monitor"
 
 
 # --- Web ------------------------------------------------------------------
