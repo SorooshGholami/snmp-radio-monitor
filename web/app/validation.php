@@ -15,8 +15,18 @@
 
 declare(strict_types=1);
 
-/** Characters the account policy rejects anywhere in a username or password. */
-const DISALLOWED_PUNCTUATION = '/[\'^£$%&*()}{#~?><,|=+!.\\-\\/\\\\\\[\\]:;"`]/';
+/**
+ * Characters the account policy allows in a username or password.
+ *
+ * The original tested against a blacklist - a character class listing the
+ * punctuation to reject - written out separately on six pages, and the copies
+ * had drifted apart: one included the hyphen, another did not. A blacklist also
+ * has to be complete to work, and this one was not; among other things it let
+ * through a backtick, a semicolon and a backslash, and it contained a literal
+ * £ sign, which is two bytes in UTF-8 and so put two meaningless bytes into the
+ * character class. Stating what is allowed is both shorter and correct.
+ */
+const ALLOWED_ACCOUNT_CHARACTERS = '/^[A-Za-z0-9@_]+$/';
 
 /**
  * Account name policy.
@@ -33,7 +43,7 @@ function validate_username(string $username): array
     if (preg_match('/\s/', $username)) {
         $errors[] = 'Username must not contain spaces.';
     }
-    if (preg_match(DISALLOWED_PUNCTUATION, $username)) {
+    if (!preg_match(ALLOWED_ACCOUNT_CHARACTERS, $username)) {
         $errors[] = 'Username may only contain letters, digits, @ and _.';
     }
     if (!preg_match('/[@_]/', $username)) {
@@ -73,7 +83,7 @@ function validate_password(string $password): array
     if (preg_match('/\s/', $password)) {
         $errors[] = 'Password must not contain spaces.';
     }
-    if (preg_match(DISALLOWED_PUNCTUATION, $password)) {
+    if (!preg_match(ALLOWED_ACCOUNT_CHARACTERS, $password)) {
         $errors[] = 'Password may only contain letters, digits, @ and _.';
     }
     if (!preg_match('/[@_]/', $password)) {

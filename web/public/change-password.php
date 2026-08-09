@@ -43,6 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($errors === []) {
                 password_store((int) $account['id'], $new);
+                password_mark_changed((int) $account['id']);
                 $_SESSION['must_change_password'] = false;
                 $saved = true;
             }

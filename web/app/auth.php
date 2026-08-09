@@ -118,12 +118,30 @@ function password_check_and_upgrade(int $accountId, string $password, string $st
 
 /**
  * Writes a new password hash for an account.
+ *
+ * Deliberately leaves firstLogin alone. This runs both when the operator
+ * chooses a new password and when an old hash is silently upgraded during
+ * sign-in; folding the flag in here would have meant that upgrading the hash
+ * of an account that had never changed its initial password also cleared the
+ * prompt telling it to.
  */
 function password_store(int $accountId, string $password): void
 {
     db_query(
-        'UPDATE accounts SET password = ?, firstLogin = ? WHERE id = ?',
-        [password_hash($password, PASSWORD_DEFAULT), ACCOUNT_PASSWORD_CHANGED, $accountId],
+        'UPDATE accounts SET password = ? WHERE id = ?',
+        [password_hash($password, PASSWORD_DEFAULT), $accountId],
+        'user'
+    );
+}
+
+/**
+ * Records that an account no longer has its initial password.
+ */
+function password_mark_changed(int $accountId): void
+{
+    db_query(
+        'UPDATE accounts SET firstLogin = ? WHERE id = ?',
+        [ACCOUNT_PASSWORD_CHANGED, $accountId],
         'user'
     );
 }

@@ -86,22 +86,19 @@ if ($problems !== []) {
     exit(65);
 }
 
-$digest = hash('sha512', $username);
-$hash   = password_hash($password, PASSWORD_DEFAULT);
-
+$digest   = hash('sha512', $username);
 $existing = db_value('SELECT id FROM accounts WHERE username = ?', [$digest], 'user');
 
 if ($existing !== null) {
-    db_query(
-        'UPDATE accounts SET password = ?, firstLogin = ? WHERE id = ?',
-        [$hash, ACCOUNT_PASSWORD_CHANGED, $existing],
-        'user'
-    );
+    password_store((int) $existing, $password);
+    password_mark_changed((int) $existing);
     fwrite(STDOUT, "Password reset for '{$username}'.\n");
 } else {
+    // The password was chosen here rather than issued, so there is nothing for
+    // the operator to be prompted to change on first sign-in.
     db_query(
         'INSERT INTO accounts (username, password, firstLogin) VALUES (?, ?, ?)',
-        [$digest, $hash, ACCOUNT_PASSWORD_CHANGED],
+        [$digest, password_hash($password, PASSWORD_DEFAULT), ACCOUNT_PASSWORD_CHANGED],
         'user'
     );
     fwrite(STDOUT, "Account '{$username}' created.\n");
