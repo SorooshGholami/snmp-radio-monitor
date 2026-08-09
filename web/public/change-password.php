@@ -58,6 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Change password &middot; SNMP Monitor</title>
   <link rel="stylesheet" href="<?= e(base_path('assets/css/pages/change-password.css')) ?>">
+  <link rel="stylesheet" href="<?= e(base_path('assets/css/app.css')) ?>">
 </head>
 
 <body>

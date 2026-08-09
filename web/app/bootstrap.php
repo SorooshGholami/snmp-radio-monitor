@@ -125,7 +125,9 @@ function redirect(string $relative): never
  */
 function session_begin(): void
 {
-    if (session_status() === PHP_SESSION_ACTIVE) {
+    // The command line tools load this file for its config and database
+    // helpers; there is no browser to hold a session for.
+    if (PHP_SAPI === 'cli' || session_status() === PHP_SESSION_ACTIVE) {
         return;
     }
 

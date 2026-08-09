@@ -1,0 +1,210 @@
+/*
+ * Application styling, on top of the theme.
+ *
+ * Covers the elements that were previously styled with inline `style="..."`
+ * attributes scattered through the markup - the alert table alone carried a
+ * 180-character inline style on every cell - plus the few classes introduced
+ * while consolidating the pages.
+ *
+ * Loaded on every page by layout.php and the wizard shell. Page-specific
+ * styling stays in css/pages/.
+ */
+
+/* --- Forms and messages -------------------------------------------------- */
+
+.form-errors {
+  margin: 0 auto 1rem;
+  padding: 0.75rem 1rem 0.75rem 2rem;
+  max-width: 40rem;
+  border-radius: 0.25rem;
+  background: rgba(220, 53, 69, 0.12);
+  border: 1px solid rgba(220, 53, 69, 0.5);
+  color: #ff8a95;
+  list-style: disc;
+}
+
+.form-errors li + li {
+  margin-top: 0.25rem;
+}
+
+.hint {
+  max-width: 40rem;
+  margin: 0.75rem auto;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.discovery-output {
+  max-height: 12rem;
+  overflow: auto;
+  padding: 0.5rem;
+  border-radius: 0.25rem;
+  background: rgba(0, 0, 0, 0.35);
+  font-size: 0.8rem;
+}
+
+/* --- Alert menu ---------------------------------------------------------- */
+
+.alert-panel {
+  min-width: 46rem;
+  max-width: 90vw;
+  max-height: 70vh;
+  overflow: auto;
+  padding: 0.5rem;
+}
+
+.alert-table {
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+.alert-table th {
+  color: #e14eca;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.alert-table td {
+  vertical-align: middle;
+}
+
+/* The badge sits on the bell icon rather than beside it. */
+#alertMenu {
+  position: relative;
+}
+
+#alertCount {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.15rem;
+  padding: 0.15rem 0.35rem;
+  font-size: 0.65rem;
+  line-height: 1;
+}
+
+/* --- Slide-out search panels --------------------------------------------- */
+/*
+ * The panels used to be opened by JavaScript writing an inline width. A class
+ * keeps the state in one place and lets the transition live here in the
+ * stylesheet where it belongs.
+ */
+
+.sidenav.open {
+  width: 100%;
+}
+
+.sidenav .panel-title,
+.sidenav .charttable {
+  color: #f1f1f1;
+  margin: 0.5rem 0;
+}
+
+.sidenav .panel-empty {
+  color: #b0b0b0;
+  font-size: 1.1rem;
+  padding: 2rem;
+}
+
+.history-table {
+  width: auto;
+  margin: 1rem auto;
+  color: #ff6492;
+  text-align: center;
+  border-collapse: separate;
+  border-spacing: 0.5em;
+}
+
+.history-table th {
+  white-space: nowrap;
+}
+
+/* --- Device list --------------------------------------------------------- */
+
+.device-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.device-toolbar .search-box {
+  margin-left: auto;
+}
+
+.device-table {
+  text-align: center;
+  color: #ff6492;
+}
+
+.device-table th {
+  white-space: nowrap;
+}
+
+/* --- Add-device wizard --------------------------------------------------- */
+
+.wizard-steps {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem 1.5rem;
+  font-size: 0.9rem;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.wizard-step {
+  opacity: 0.5;
+  color: #fff;
+}
+
+.wizard-step.done {
+  opacity: 0.85;
+}
+
+.wizard-step.done::before {
+  content: "\2713\00a0";     /* check mark */
+}
+
+.wizard-step.current {
+  opacity: 1;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.wizard-cancel {
+  margin-left: auto;
+  color: #fff;
+  opacity: 0.7;
+}
+
+.wizard-cancel:hover {
+  opacity: 1;
+  color: #fff;
+}
+
+.brand-choice {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.device-summary {
+  text-align: center;
+  font-size: 1.1rem;
+  color: #fff;
+}
+
+.device-summary #ip,
+.device-summary #signal {
+  font-weight: 700;
+}
+
+/* --- Dashboard ----------------------------------------------------------- */
+
+.hour-search {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}

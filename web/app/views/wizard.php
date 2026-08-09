@@ -38,6 +38,7 @@ function wizard_header(string $title, string $subtitle, string $currentPage, str
   <link rel="icon" type="image/png" href="<?= e(base_path('assets/img/favicon.png')) ?>">
   <title><?= e($title) ?> &middot; Add device</title>
   <link rel="stylesheet" href="<?= e(base_path('assets/css/' . $pageCss)) ?>">
+  <link rel="stylesheet" href="<?= e(base_path('assets/css/app.css')) ?>">
 </head>
 <body>
 

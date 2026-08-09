@@ -1,0 +1,23 @@
+# Apache configuration for the document root.
+#
+# Only needed when the project root ends up inside a served directory; a
+# correctly configured virtual host pointing at this folder does not depend on
+# it. Harmless either way.
+
+<IfModule mod_authz_core.c>
+    Require all granted
+</IfModule>
+
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Allow from all
+</IfModule>
+
+# No directory listings.
+Options -Indexes
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "same-origin"
+</IfModule>

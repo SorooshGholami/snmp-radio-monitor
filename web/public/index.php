@@ -60,6 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cookie&display=swap">
   <link rel="stylesheet" href="<?= e(base_path('assets/css/pages/login.css')) ?>">
+  <link rel="stylesheet" href="<?= e(base_path('assets/css/app.css')) ?>">
 </head>
 
 <body>

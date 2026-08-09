@@ -1,0 +1,19 @@
+# Safety net for Apache.
+#
+# The document root should point at web/public, and then this file is never
+# consulted. It exists because the previous layout served the entire project
+# directory, and if anyone points a virtual host at the project root again,
+# this stops the configuration file, the monitoring scripts and the database
+# schema being downloadable.
+#
+# nginx has no equivalent per-directory file. See the README for a server block
+# that only exposes web/public.
+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+
+<IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+</IfModule>

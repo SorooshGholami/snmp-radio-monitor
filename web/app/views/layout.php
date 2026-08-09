@@ -58,6 +58,7 @@ function layout_header(string $title, string $active = '', array $options = []):
   <link href="<?= e(base_path('assets/css/nucleo-icons.css')) ?>" rel="stylesheet">
   <link href="<?= e(base_path('assets/css/black-dashboard.css?v=1.0.0')) ?>" rel="stylesheet">
   <link href="<?= e(base_path('assets/css/theme-extras.css')) ?>" rel="stylesheet">
+  <link href="<?= e(base_path('assets/css/app.css')) ?>" rel="stylesheet">
 <?php if ($pageCss !== null): ?>
   <link href="<?= e(base_path('assets/css/' . $pageCss)) ?>" rel="stylesheet">
 <?php endif; ?>
