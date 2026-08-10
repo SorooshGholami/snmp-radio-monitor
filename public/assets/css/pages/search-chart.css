@@ -1,0 +1,26 @@
+/*
+ * Headings above the device chart panel.
+ *
+ * The file also carried three rules for an element with id="div" that nudged
+ * the first heading by a few pixels. The id is gone with the markup it came
+ * from, and .charttable covers all three headings.
+ */
+
+.charttable {
+  color: red;
+  position: relative;
+  top: -28px;
+}
+
+@media (min-width: 320px) and (max-width: 600px) {
+  .charttable {
+    font-size: 18px;
+    top: 0;
+  }
+}
+
+@media (min-width: 481px) and (max-width: 1000px) and (orientation: landscape) {
+  .charttable {
+    top: 10px;
+  }
+}

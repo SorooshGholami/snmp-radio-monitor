@@ -1,0 +1,21 @@
+# SNMP Monitor - scheduled jobs
+#
+# Install with:  crontab -u snmpmonitor config/crontab.example
+# Adjust /opt/snmp-monitor if the project lives somewhere else.
+#
+# Only two entries are needed. The three long-running services are started
+# once at boot, either by systemd (preferred, see monitor/systemd/) or by the
+# @reboot line below.
+
+# m  h  dom mon dow  command
+
+# Remove data past its retention window. Runs every eight hours; the windows
+# themselves are set in config/snmp-monitor.conf.
+  0 */8  *   *   *   /opt/snmp-monitor/monitor/prune-database.sh
+
+# Restart any monitoring service that has stopped. Not needed when the services
+# are managed by systemd with Restart=always - comment this line out then.
+*/10  *   *   *   *   /opt/snmp-monitor/monitor/watchdog.sh
+
+# Start the services at boot. Not needed under systemd.
+@reboot              /opt/snmp-monitor/monitor/run-service.sh start all

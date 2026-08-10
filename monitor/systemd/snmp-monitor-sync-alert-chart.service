@@ -1,0 +1,24 @@
+[Unit]
+Description=SNMP Monitor - alert chart synchronisation
+Documentation=file:///opt/snmp-monitor/README.md
+After=network-online.target mariadb.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Adjust User and the paths below to match your installation.
+User=snmpmonitor
+WorkingDirectory=/opt/snmp-monitor
+ExecStart=/opt/snmp-monitor/monitor/sync-alert-chart.sh
+Restart=always
+RestartSec=10
+
+# The service needs nothing outside its own directory tree.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/snmp-monitor/var
+
+[Install]
+WantedBy=multi-user.target

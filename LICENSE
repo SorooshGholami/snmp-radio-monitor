@@ -1,0 +1,118 @@
+SNMP MONITOR — PROPRIETARY SOFTWARE LICENCE
+All Rights Reserved
+
+Copyright (c) 2020–2026 Soroosh Gholami
+
+────────────────────────────────────────────────────────────────────────────
+1. OWNERSHIP
+────────────────────────────────────────────────────────────────────────────
+
+This software, its source code, its documentation, its database schema, its
+configuration files and every other file in this repository other than the
+third-party components listed in THIRD-PARTY-NOTICES.md (together, "the
+Software") are the exclusive property of the copyright holder named above
+("the Owner").
+
+The Software is licensed, never sold. No transfer of ownership of any kind
+occurs by obtaining, viewing, downloading or possessing a copy of it.
+
+────────────────────────────────────────────────────────────────────────────
+2. NO LICENCE IS GRANTED
+────────────────────────────────────────────────────────────────────────────
+
+No right, permission or licence of any kind is granted to any person by this
+document.
+
+Without the Owner's prior express written permission, you may NOT:
+
+  a) use the Software, in whole or in part, for any purpose, whether personal,
+     educational, internal, commercial or otherwise;
+  b) run, execute, install or deploy the Software on any system;
+  c) copy, reproduce, download, store or archive the Software;
+  d) modify, adapt, translate, refactor or create derivative works from it;
+  e) merge or incorporate it, in whole or in part, into any other work;
+  f) publish, distribute, transmit, sublicense, rent, lease, lend, sell or
+     otherwise make it available to any third party;
+  g) reverse engineer, decompile or disassemble any compiled form of it;
+  h) use it, or any part of it, as training data or as input for any machine
+     learning model, language model or other automated system that produces
+     derived output;
+  i) remove, obscure or alter this notice or any copyright, attribution or
+     proprietary marking in the Software.
+
+Being able to read this repository does not grant permission to use it.
+Publication of source code is not publication of a licence.
+
+────────────────────────────────────────────────────────────────────────────
+3. OBTAINING PERMISSION
+────────────────────────────────────────────────────────────────────────────
+
+Permission may be granted only by the Owner, in writing, and only for the
+specific scope stated in that writing. Any such permission is non-exclusive
+and non-transferable, and may be withdrawn at any time unless the writing
+says otherwise.
+
+To request permission, contact the Owner through the repository's issue
+tracker or at the address published on the repository's profile page.
+
+────────────────────────────────────────────────────────────────────────────
+4. THIRD-PARTY COMPONENTS
+────────────────────────────────────────────────────────────────────────────
+
+This repository bundles third-party components that are NOT covered by this
+licence. Those components remain governed by their own licences, which permit
+uses that this document does not.
+
+Section 2 restricts only the Owner's own work. It does not, and legally
+cannot, restrict the third-party components.
+
+Every bundled component, its origin and its licence are listed in
+THIRD-PARTY-NOTICES.md. Those licences and their copyright notices must be
+retained in any permitted use.
+
+────────────────────────────────────────────────────────────────────────────
+5. NO WARRANTY
+────────────────────────────────────────────────────────────────────────────
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, ACCURACY, AND NON-INFRINGEMENT.
+
+The Software monitors network equipment and raises alerts. It must not be
+relied upon as the sole safeguard for any system where failure could cause
+loss, damage or injury.
+
+────────────────────────────────────────────────────────────────────────────
+6. LIMITATION OF LIABILITY
+────────────────────────────────────────────────────────────────────────────
+
+IN NO EVENT SHALL THE OWNER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY — WHETHER IN CONTRACT, TORT OR OTHERWISE — ARISING FROM, OUT OF, OR
+IN CONNECTION WITH THE SOFTWARE OR ITS USE, INCLUDING WITHOUT LIMITATION ANY
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY OR CONSEQUENTIAL DAMAGES,
+LOSS OF DATA, LOSS OF PROFITS, OR NETWORK OR SERVICE INTERRUPTION.
+
+────────────────────────────────────────────────────────────────────────────
+7. TERMINATION
+────────────────────────────────────────────────────────────────────────────
+
+Any permission granted under section 3 terminates automatically and without
+notice if its terms are breached. On termination, all use must stop and all
+copies must be destroyed.
+
+────────────────────────────────────────────────────────────────────────────
+8. GOVERNING LAW
+────────────────────────────────────────────────────────────────────────────
+
+This licence is governed by the laws of the jurisdiction in which the Owner
+resides, without regard to conflict-of-law rules.
+
+If any provision is held unenforceable, the remaining provisions stay in full
+force, and the unenforceable provision is to be applied to the greatest
+extent permitted by law.
+
+────────────────────────────────────────────────────────────────────────────
+
+This document is not legal advice. For a licence intended to be enforced in a
+particular jurisdiction or against a particular party, consult a qualified
+lawyer.
