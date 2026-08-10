@@ -1186,14 +1186,17 @@ input:focus, select:focus { border-color: var(--accent); outline: none; }
      Rendering
      ═══════════════════════════════════════════════════════════════════════ */
 
-  function deviceRow(d, index, withSpark) {
-    var state = deviceState(d);
-
-    var chips = d.interfaces.map(function (i) {
+  function chipsFor(d) {
+    return d.interfaces.map(function (i) {
       var s = !d.reachable ? 'crit' : (i.current === i.expected ? '' : 'warn');
       return '<span class="ifchip ' + s + '">' + i.name + ' ' +
              (d.reachable ? i.current : '—') + '</span>';
     }).join('');
+  }
+
+  function deviceRow(d, index, withSpark) {
+    var state = deviceState(d);
+    var chips = chipsFor(d);
 
     return '<button class="device" data-device="' + index + '" type="button">' +
       '<span class="state ' + state + '"></span>' +
@@ -1212,13 +1215,71 @@ input:focus, select:focus { border-color: var(--accent); outline: none; }
     '</button>';
   }
 
-  function paintDevices() {
+  /* ═══════════════════════════════════════════════════════════════════════
+     Rows are built once, then written in place.
+
+     Re-rendering both lists with innerHTML every two seconds destroyed the row
+     under the pointer twice a second, so hover flickered and a click could land
+     on an element that no longer existed. It also forced a full relayout to
+     change one number.
+
+     Nothing here changes what is drawn: buildDevices() still emits exactly the
+     markup deviceRow() produces, and paintDevices() writes the same values into
+     it that a fresh render would have contained.
+     ═══════════════════════════════════════════════════════════════════════ */
+
+  var deviceRefs = [];
+
+  function collectRow(el) {
+    return {
+      state: $('.state', el),
+      chips: $('.ifchips', el),
+      fill:  $('.delta-fill', el),
+      tick:  $('.delta-tick', el),
+      read:  $('.delta-read', el),
+      spark: $('canvas.spark', el)
+    };
+  }
+
+  function buildDevices() {
     $('#overviewDevices').innerHTML = devices.map(function (d, i) { return deviceRow(d, i, true); }).join('');
     $('#deviceList').innerHTML      = devices.map(function (d, i) { return deviceRow(d, i, false); }).join('');
 
-    $$('#overviewDevices canvas[data-spark]').forEach(function (c) {
-      var d = devices[+c.getAttribute('data-spark')];
-      sparkline(c, d.history.slice(-24), RGB[deviceState(d)], 40, 95);
+    var overview = $$('#overviewDevices .device').map(collectRow);
+    var list     = $$('#deviceList .device').map(collectRow);
+
+    deviceRefs = devices.map(function (_, i) { return [overview[i], list[i]]; });
+    paintDevices();
+  }
+
+  function paintDevices() {
+    devices.forEach(function (d, i) {
+      var state = deviceState(d);
+      var chips = chipsFor(d);
+
+      // An unreachable device shows "no reading" instead of a bar, and nothing
+      // in this prototype makes a device change reachability, so the structure
+      // of a row never has to change - only its values.
+      var signal = d.reachable ? deltaState(d.signal.current, d.signal.threshold, true) : null;
+
+      (deviceRefs[i] || []).forEach(function (row) {
+        if (!row) { return; }
+
+        row.state.className = 'state ' + state;
+        row.chips.innerHTML = chips;
+
+        if (signal && row.fill) {
+          row.fill.className   = 'delta-fill ' + (signal === 'ok' ? '' : signal);
+          row.fill.style.width = Math.max(0, Math.min(100, d.signal.current)).toFixed(1) + '%';
+          row.tick.style.left  = Math.max(0, Math.min(100, d.signal.threshold)).toFixed(1) + '%';
+          row.read.className   = 'delta-read ' + signal;
+          row.read.innerHTML   = '<b>' + d.signal.current + '</b> / ' + d.signal.threshold;
+        }
+
+        if (row.spark) {
+          sparkline(row.spark, d.history.slice(-24), RGB[state], 40, 95);
+        }
+      });
     });
   }
 
@@ -1494,7 +1555,9 @@ input:focus, select:focus { border-color: var(--accent); outline: none; }
 
   /* ── Boot ─────────────────────────────────────────────────────────────── */
 
-  paintAll();
+  buildDevices();
+  paintAlerts();
+  paintTiles();
   paintHost();
 
   var elapsed = 0;
