@@ -9,6 +9,12 @@ load.
 Originally built in 2020–2021; reorganised in 2026. See
 [docs/REORGANIZATION.md](docs/REORGANIZATION.md) for what changed and why.
 
+> **See it working:** open [`docs/interface-concept.html`](docs/interface-concept.html)
+> in a browser. One file, nothing to install. It is a clickable prototype of a
+> redesigned interface — invented readings and no backend, but the same five
+> screens the application has. Nothing outside `web/public` is served, so it
+> never appears on a running installation.
+
 ---
 
 ## What it watches
@@ -41,6 +47,10 @@ interface, where they can be acknowledged and deleted.
 │   ├── schema.sql              Fresh install
 │   ├── sample-data.sql         Optional demo rows
 │   └── migrations/             Upgrades for an existing database
+│
+├── docs/
+│   ├── REORGANIZATION.md       Where every original file went, and why
+│   └── interface-concept.html  Clickable prototype of a redesigned interface
 │
 ├── monitor/                    The polling engine (Bash)
 │   ├── lib/                    Shared: config, database, validation, alerting
@@ -422,6 +432,13 @@ Honest list of things that work but would be the next thing to fix:
 - **Polling is a fixed-interval loop, not a scheduler.** Every device is checked
   at the same rate; there is no per-device interval and no backoff for a device
   that is down.
+- **The interface still wears the theme it was built on.** Every check compares
+  a reading against a configured value, and the pages print those as two numbers
+  in adjacent cells, leaving the operator to do the subtraction.
+  [`docs/interface-concept.html`](docs/interface-concept.html) is a prototype of
+  the answer: the comparison drawn as one object — a track, a fill for the
+  reading, a notch for the expected value — reused everywhere. It is a proposal,
+  not a plan; nothing in `web/` is built from it yet.
 
 ---
 

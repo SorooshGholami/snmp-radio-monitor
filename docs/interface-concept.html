@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNMP Monitor — interface redesign</title>
+
+<!--
+  A working prototype of the application, redesigned.
+
+  Not a copy of the current interface and not a landing page: this is the same
+  five screens the project actually has, rebuilt around the one thing every
+  check in it does — compare a reading against the value configured for it.
+
+  Everything is invented and nothing is polled. Addresses come from the
+  RFC 5737 documentation range. One file, no dependencies, no requests.
+-->
+
+<style>
+/* ═══════════════════════════════════════════════════════════════════════════
+   The comparison is the subject.
+
+   Every check the poller runs is "what the device reports" against "what was
+   configured for it". The current interface prints those as two numbers in
+   adjacent table cells and leaves the operator to subtract. Here the
+   comparison is a drawn object — a track, a fill for the reading, a tick for
+   the expected value — and it is the same object at every scale.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  color-scheme: dark;
+
+  --rail:        #0c1218;
+  --ground:      #101922;
+  --surface:     #131c25;
+  --raised:      #1a252f;
+  --rule:        #243240;
+  --rule-soft:   #1c2833;
+
+  --ink:         #e2eaf2;
+  --ink-dim:     #8296ab;
+  --ink-faint:   #54677d;
+
+  /* Interactive. Kept clear of the semantic ramp so "you can press this" and
+     "this needs attention" never look like the same thing. */
+  --accent:      #5b9df9;
+  --accent-soft: rgba(91, 157, 249, 0.14);
+
+  /* Semantic. Matching / mismatched / unreachable — the only three states a
+     device is ever in. */
+  --ok:          #2fc4a8;
+  --ok-soft:     rgba(47, 196, 168, 0.15);
+  --warn:        #f2a03d;
+  --warn-soft:   rgba(242, 160, 61, 0.15);
+  --crit:        #e5484d;
+  --crit-soft:   rgba(229, 72, 77, 0.15);
+
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono",
+          "Roboto Mono", Menlo, Consolas, monospace;
+  --sans: ui-sans-serif, -apple-system, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+
+  --rail-w: 13.5rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.mono, .num { font-family: var(--mono); }
+.num { font-variant-numeric: tabular-nums; }
+
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+
+/* ── App frame ────────────────────────────────────────────────────────────── */
+
+.app {
+  display: grid;
+  grid-template-columns: var(--rail-w) 1fr;
+  min-height: 100vh;
+}
+@media (max-width: 52rem) {
+  .app { grid-template-columns: 1fr; }
+}
+
+/* ── Left rail ────────────────────────────────────────────────────────────── */
+
+.rail {
+  background: var(--rail);
+  border-right: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.25rem 0.75rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+@media (max-width: 52rem) {
+  .rail { position: static; height: auto; }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 0.6rem;
+}
+.brand .dot {
+  width: 0.5rem; height: 0.5rem;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px var(--ok-soft);
+  flex: none;
+}
+.brand b {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+}
+
+.rail nav { display: flex; flex-direction: column; gap: 2px; }
+@media (max-width: 52rem) {
+  .rail nav { flex-direction: row; flex-wrap: wrap; }
+}
+
+.navlink {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-dim);
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+.navlink:hover { background: var(--surface); color: var(--ink); }
+.navlink[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--ink);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.navlink .glyph {
+  width: 1rem;
+  flex: none;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+.navlink .count {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: 999px;
+  background: var(--crit);
+  color: #fff;
+}
+.navlink .count[hidden] { display: none; }
+
+.rail-foot {
+  margin-top: auto;
+  padding: 0.75rem 0.6rem 0;
+  border-top: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+  line-height: 1.7;
+}
+.rail-foot b { color: var(--ok); font-weight: 500; }
+
+/* ── Main column ──────────────────────────────────────────────────────────── */
+
+.main { min-width: 0; display: flex; flex-direction: column; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  padding: 0.9rem clamp(1rem, 3vw, 2rem);
+  background: color-mix(in srgb, var(--ground) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+}
+.topbar h1 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+.topbar .spacer { flex: 1 1 auto; }
+
+.pass {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+}
+.pass .pulse {
+  width: 0.4rem; height: 0.4rem;
+  border-radius: 50%;
+  background: var(--ok);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pass .pulse { animation: beat 2s ease-in-out infinite; }
+}
+@keyframes beat {
+  0%, 100% { opacity: 1;   box-shadow: 0 0 0 0 var(--ok-soft); }
+  50%      { opacity: 0.55; box-shadow: 0 0 0 4px transparent; }
+}
+
+.view { padding: clamp(1rem, 3vw, 2rem); display: none; }
+.view.active { display: block; }
+
+/* ── Buttons ──────────────────────────────────────────────────────────────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink-dim);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--ink-faint); color: var(--ink); }
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #08111c;
+  font-weight: 600;
+}
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ── Cards ────────────────────────────────────────────────────────────────── */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.card > header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.card > header h2 {
+  font-size: 0.72rem;
+  font-family: var(--mono);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.card > header .hint {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+}
+
+.grid { display: grid; gap: 1rem; }
+@media (min-width: 64rem) {
+  .grid.split { grid-template-columns: 1.6fr 1fr; align-items: start; }
+}
+
+/* ── Summary tiles ────────────────────────────────────────────────────────── */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.tile { padding: 0.9rem 1rem 1rem; }
+.tile .label {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.tile .value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.tile .value small { font-size: 0.8rem; font-weight: 400; color: var(--ink-dim); }
+.tile .value.ok   { color: var(--ok); }
+.tile .value.warn { color: var(--warn); }
+.tile .value.crit { color: var(--crit); }
+.tile .foot { margin-top: 0.35rem; font-size: 0.75rem; color: var(--ink-faint); }
+
+/* ── The delta bar — the whole idea, in one component ────────────────────── */
+
+.delta {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+}
+.delta-track {
+  position: relative;
+  height: 0.5rem;
+  border-radius: 2px;
+  background: var(--raised);
+  overflow: visible;
+}
+.delta-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 2px;
+  background: var(--ok);
+  transition: width 0.5s ease, background-color 0.3s ease;
+}
+@media (prefers-reduced-motion: reduce) { .delta-fill { transition: none; } }
+.delta-fill.warn { background: var(--warn); }
+.delta-fill.crit { background: var(--crit); }
+
+/* The expected value, drawn as a notch straddling the track. */
+.delta-tick {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--ink);
+  opacity: 0.85;
+  transition: left 0.5s ease;
+}
+.delta-tick::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -5px;
+  width: 0; height: 0;
+  transform: translateX(-50%);
+  border-left: 3px solid transparent;
+  border-right: 3px solid transparent;
+  border-top: 4px solid var(--ink);
+}
+
+.delta-read {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.76rem;
+  white-space: nowrap;
+  color: var(--ink-dim);
+}
+.delta-read b { color: var(--ink); font-weight: 600; }
+.delta-read.ok b   { color: var(--ok); }
+.delta-read.warn b { color: var(--warn); }
+.delta-read.crit b { color: var(--crit); }
+
+/* ── Device rows ──────────────────────────────────────────────────────────── */
+
+.devices { display: flex; flex-direction: column; }
+
+.device {
+  display: grid;
+  grid-template-columns: auto minmax(9rem, 1.1fr) minmax(11rem, 1.6fr) minmax(9rem, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--rule-soft);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.device:last-child { border-bottom: 0; }
+.device:hover { background: var(--raised); }
+@media (max-width: 60rem) {
+  .device { grid-template-columns: auto 1fr; row-gap: 0.65rem; }
+  .device .col-spark { display: none; }
+}
+
+.state {
+  width: 0.55rem; height: 0.55rem;
+  border-radius: 50%;
+  flex: none;
+}
+.state.ok   { background: var(--ok);   box-shadow: 0 0 0 3px var(--ok-soft); }
+.state.warn { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-soft); }
+.state.crit { background: var(--crit); box-shadow: 0 0 0 3px var(--crit-soft); }
+
+.who .ip { font-family: var(--mono); font-size: 0.86rem; }
+.who .name { font-size: 0.75rem; color: var(--ink-faint); }
+
+.col-label {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 0.3rem;
+}
+
+.ifchips { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.ifchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--ink-dim);
+}
+.ifchip::before {
+  content: "";
+  width: 0.3rem; height: 0.3rem;
+  border-radius: 50%;
+  background: var(--ok);
+}
+.ifchip.warn { border-color: color-mix(in srgb, var(--warn) 45%, var(--rule)); color: var(--warn); }
+.ifchip.warn::before { background: var(--warn); }
+.ifchip.crit { border-color: color-mix(in srgb, var(--crit) 45%, var(--rule)); color: var(--crit); }
+.ifchip.crit::before { background: var(--crit); }
+
+.spark { display: block; width: 100%; height: 2rem; }
+
+.chev { color: var(--ink-faint); font-family: var(--mono); }
+
+/* ── Alerts ───────────────────────────────────────────────────────────────── */
+
+.alerts { display: flex; flex-direction: column; }
+.alert-row {
+  display: grid;
+  grid-template-columns: 3px 1fr auto;
+  gap: 0.85rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.alert-row:last-child { border-bottom: 0; }
+.alert-row.acked { opacity: 0.5; }
+.alert-row .stripe { border-radius: 2px; background: var(--crit); }
+.alert-row.warn .stripe { background: var(--warn); }
+
+.alert-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: baseline;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+.alert-head .name, .alert-head time { color: var(--ink-faint); font-size: 0.72rem; }
+.alert-body { font-size: 0.82rem; color: var(--ink-dim); margin-top: 0.15rem; }
+.alert-body b { font-family: var(--mono); color: var(--ink); font-weight: 600; }
+.alert-actions { display: flex; gap: 0.4rem; align-items: start; }
+
+.empty {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--ink-faint);
+  font-size: 0.85rem;
+}
+
+/* ── Host load, deliberately small ────────────────────────────────────────── */
+
+.host { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--rule-soft); }
+.host > div { background: var(--surface); padding: 0.85rem 1rem; }
+.host .label {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.host .value {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-top: 0.1rem;
+}
+.host canvas { display: block; width: 100%; height: 2.25rem; margin-top: 0.35rem; }
+
+/* ── Drawer ───────────────────────────────────────────────────────────────── */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(4, 8, 12, 0.6);
+  backdrop-filter: blur(2px);
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.scrim[hidden] { display: none; }
+
+.drawer {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  z-index: 50;
+  width: min(30rem, 100vw);
+  background: var(--surface);
+  border-left: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.28s cubic-bezier(0.2, 0, 0, 1);
+}
+.drawer.open { transform: none; }
+@media (prefers-reduced-motion: reduce) { .drawer { transition: none; } }
+
+.drawer header {
+  display: flex;
+  align-items: start;
+  gap: 1rem;
+  padding: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+.drawer header h2 { font-family: var(--mono); font-size: 1rem; }
+.drawer header .sub { font-size: 0.78rem; color: var(--ink-faint); }
+.drawer .body { overflow-y: auto; padding: 1rem; display: grid; gap: 1.25rem; }
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.55rem;
+}
+.section-label {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 1rem;
+  font-size: 0.82rem;
+}
+.kv dt { color: var(--ink-faint); font-family: var(--mono); font-size: 0.72rem; }
+.kv dd { margin: 0; font-family: var(--mono); }
+
+.iface-line { display: grid; gap: 0.3rem; }
+.iface-line .top {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+}
+.iface-line .top span { color: var(--ink-faint); }
+
+.trend { display: block; width: 100%; height: 5rem; }
+
+/* ── Wizard ───────────────────────────────────────────────────────────────── */
+
+.wizard { max-width: 44rem; }
+.steps {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  list-style: none;
+  padding: 0;
+}
+.steps li {
+  flex: 1;
+  padding-top: 0.55rem;
+  border-top: 2px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+}
+.steps li.done { border-top-color: var(--ok); color: var(--ink-dim); }
+.steps li.now  { border-top-color: var(--accent); color: var(--ink); }
+
+.form-grid { display: grid; gap: 1rem; padding: 1rem; }
+@media (min-width: 40rem) { .form-grid.two { grid-template-columns: 1fr 1fr; } }
+
+label.field { display: grid; gap: 0.3rem; }
+label.field > span {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+input[type="text"], input[type="email"], select {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--ground);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+input:focus, select:focus { border-color: var(--accent); outline: none; }
+
+.radio-set { display: flex; gap: 0.5rem; }
+.radio-set label {
+  flex: 1;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+}
+.radio-set input { position: absolute; opacity: 0; pointer-events: none; }
+.radio-set label:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.pick {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.pick:last-of-type { border-bottom: 0; }
+.pick .n { font-family: var(--mono); font-size: 0.84rem; }
+.pick .reported { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-faint); }
+.pick input[type="text"] { width: 7rem; }
+
+.wizard-foot {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+  padding: 1rem;
+  border-top: 1px solid var(--rule-soft);
+}
+
+.note {
+  margin: 0;
+  padding: 0.7rem 1rem;
+  border-left: 2px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 4px 4px 0;
+  font-size: 0.82rem;
+  color: var(--ink-dim);
+}
+.note b { color: var(--ink); }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translate(-50%, 1rem);
+  z-index: 60;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--rule);
+  border-left: 2px solid var(--ok);
+  border-radius: 4px;
+  background: var(--raised);
+  font-size: 0.85rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  padding: 0.7rem 1rem;
+  border-top: 1px solid var(--rule-soft);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--ink-faint);
+}
+.legend i { font-style: normal; display: inline-flex; align-items: center; gap: 0.35rem; }
+.legend i::before {
+  content: "";
+  width: 0.55rem; height: 0.3rem;
+  border-radius: 1px;
+  background: var(--ok);
+}
+.legend i.warn::before { background: var(--warn); }
+.legend i.crit::before { background: var(--crit); }
+.legend i.tick::before {
+  width: 2px; height: 0.7rem;
+  background: var(--ink);
+}
+
+.banner {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-left: 2px solid var(--warn);
+  border-radius: 0 4px 4px 0;
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-dim);
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <!-- ── Rail ───────────────────────────────────────────────────────────── -->
+  <aside class="rail">
+    <div class="brand"><span class="dot"></span><b>SNMP&nbsp;Monitor</b></div>
+
+    <nav aria-label="Sections">
+      <button class="navlink" data-view="overview" aria-current="page">
+        <span class="glyph" aria-hidden="true">▤</span> Overview
+      </button>
+      <button class="navlink" data-view="devices">
+        <span class="glyph" aria-hidden="true">◈</span> Devices
+      </button>
+      <button class="navlink" data-view="alerts">
+        <span class="glyph" aria-hidden="true">!</span> Alerts
+        <span class="count" id="navAlertCount">0</span>
+      </button>
+      <button class="navlink" data-view="add">
+        <span class="glyph" aria-hidden="true">+</span> Add device
+      </button>
+      <button class="navlink" data-view="settings">
+        <span class="glyph" aria-hidden="true">⚙</span> Settings
+      </button>
+    </nav>
+
+    <div class="rail-foot">
+      poller <b id="railPoller">running</b><br>
+      interval 2s<br>
+      parallel 10
+    </div>
+  </aside>
+
+  <!-- ── Main ───────────────────────────────────────────────────────────── -->
+  <div class="main">
+
+    <div class="topbar">
+      <h1 id="viewTitle">Overview</h1>
+      <span class="spacer"></span>
+      <span class="pass"><span class="pulse"></span> last pass <span id="lastPass" class="num">just now</span></span>
+      <button class="btn ghost" id="simulateBtn" type="button">Simulate a fault</button>
+    </div>
+
+    <!-- ── Overview ─────────────────────────────────────────────────────── -->
+    <section class="view active" id="view-overview">
+      <p class="banner">
+        Prototype — invented data, nothing is being polled. Every reading below
+        is a random walk seeded to look plausible.
+      </p>
+
+      <div class="tiles">
+        <div class="card tile">
+          <div class="label">Devices</div>
+          <div class="value"><span id="tDevices">0</span></div>
+          <div class="foot" id="tDevicesFoot">all reachable</div>
+        </div>
+        <div class="card tile">
+          <div class="label">Interfaces watched</div>
+          <div class="value"><span id="tIfaces">0</span></div>
+          <div class="foot" id="tIfacesFoot">matching expected speed</div>
+        </div>
+        <div class="card tile">
+          <div class="label">Open alerts</div>
+          <div class="value" id="tAlertsVal"><span id="tAlerts">0</span></div>
+          <div class="foot" id="tAlertsFoot">nothing outstanding</div>
+        </div>
+        <div class="card tile">
+          <div class="label">Weakest signal</div>
+          <div class="value"><span id="tSignal" class="num">—</span><small>dBm</small></div>
+          <div class="foot" id="tSignalFoot">—</div>
+        </div>
+      </div>
+
+      <div class="grid split">
+        <div class="card">
+          <header>
+            <h2>Device health</h2>
+            <span class="hint">reading vs configured</span>
+          </header>
+          <div class="devices" id="overviewDevices"></div>
+          <div class="legend">
+            <i>matches expected</i>
+            <i class="warn">differs from expected</i>
+            <i class="crit">unreachable</i>
+            <i class="tick">expected value</i>
+          </div>
+        </div>
+
+        <div class="grid" style="gap: 1rem;">
+          <div class="card">
+            <header><h2>Needs attention</h2><span class="hint" id="alertHint">—</span></header>
+            <div class="alerts" id="overviewAlerts"></div>
+          </div>
+
+          <div class="card">
+            <header><h2>Monitoring host</h2><span class="hint">its own load</span></header>
+            <div class="host">
+              <div>
+                <div class="label">CPU</div>
+                <div class="value" id="cpuVal">—</div>
+                <canvas id="cpuSpark" aria-hidden="true"></canvas>
+              </div>
+              <div>
+                <div class="label">RAM</div>
+                <div class="value" id="ramVal">—</div>
+                <canvas id="ramSpark" aria-hidden="true"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Devices ──────────────────────────────────────────────────────── -->
+    <section class="view" id="view-devices">
+      <div class="card">
+        <header>
+          <h2>Monitored devices</h2>
+          <span class="hint">click a row for detail</span>
+        </header>
+        <div class="devices" id="deviceList"></div>
+        <div class="legend">
+          <i>matches expected</i>
+          <i class="warn">differs from expected</i>
+          <i class="crit">unreachable</i>
+          <i class="tick">expected value</i>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Alerts ───────────────────────────────────────────────────────── -->
+    <section class="view" id="view-alerts">
+      <div class="card">
+        <header>
+          <h2>Alerts</h2>
+          <button class="btn ghost" id="ackAll" type="button">Acknowledge all</button>
+        </header>
+        <div class="alerts" id="alertList"></div>
+      </div>
+    </section>
+
+    <!-- ── Add device ───────────────────────────────────────────────────── -->
+    <section class="view" id="view-add">
+      <div class="wizard">
+        <ol class="steps" id="wizSteps">
+          <li class="now">1 &nbsp;Device</li>
+          <li>2 &nbsp;Port speed</li>
+          <li>3 &nbsp;Signal</li>
+        </ol>
+
+        <!-- Step 1 -->
+        <div class="card" data-step="1">
+          <header><h2>Where it is, and how to reach it</h2></header>
+          <div class="form-grid two">
+            <label class="field" style="grid-column: 1 / -1;">
+              <span>Brand</span>
+              <div class="radio-set">
+                <label><input type="radio" name="brand" value="Mikrotik" checked> Mikrotik</label>
+                <label><input type="radio" name="brand" value="Mimosa"> Mimosa</label>
+              </div>
+            </label>
+            <label class="field"><span>IP address</span><input type="text" id="wIp" value="192.0.2.44"></label>
+            <label class="field"><span>SNMP version</span>
+              <select id="wVersion"><option>2c</option><option>1</option><option>3</option></select>
+            </label>
+            <label class="field" style="grid-column: 1 / -1;"><span>SNMP community</span><input type="text" id="wCommunity" value="public"></label>
+          </div>
+          <div class="wizard-foot">
+            <span></span>
+            <button class="btn primary" data-goto="2" type="button">Continue</button>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="card" data-step="2" hidden>
+          <header>
+            <h2>Which interfaces to watch</h2>
+            <span class="hint">discover-interfaces.sh</span>
+          </header>
+          <p class="note" style="margin: 1rem;">
+            The speeds on the right are what the radio is reporting <b>right now</b>.
+            The current interface asks for an expected speed without showing them,
+            which is how a typo becomes a permanent false alarm.
+          </p>
+          <div id="wizIfaces"></div>
+          <div class="wizard-foot">
+            <button class="btn" data-goto="1" type="button">Back</button>
+            <button class="btn primary" data-goto="3" type="button">Continue</button>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="card" data-step="3" hidden>
+          <header>
+            <h2>When is the signal too weak</h2>
+            <span class="hint">read-signal-strength.sh</span>
+          </header>
+          <div class="form-grid">
+            <div>
+              <div class="section-label" style="margin-bottom: 0.5rem;">Reading right now</div>
+              <div class="delta">
+                <div class="delta-track">
+                  <div class="delta-fill" id="wSigFill" style="width: 62%"></div>
+                  <div class="delta-tick" id="wSigTick" style="left: 75%"></div>
+                </div>
+                <div class="delta-read ok"><b id="wSigNow">62</b> / <span id="wSigThr">75</span></div>
+              </div>
+            </div>
+            <label class="field" style="max-width: 12rem;">
+              <span>Alert above</span>
+              <input type="text" id="wThreshold" value="75" inputmode="numeric">
+            </label>
+            <p class="note">
+              Readings are stored without their minus sign, so a <b>larger number
+              is a weaker signal</b>. The tick is where the alert starts.
+            </p>
+          </div>
+          <div class="wizard-foot">
+            <button class="btn" data-goto="2" type="button">Back</button>
+            <button class="btn primary" id="wizFinish" type="button">Add device</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Settings ─────────────────────────────────────────────────────── -->
+    <section class="view" id="view-settings">
+      <div class="card" style="max-width: 34rem;">
+        <header><h2>Alerts</h2></header>
+        <div class="form-grid">
+          <label class="field">
+            <span>Send alerts to</span>
+            <input type="email" id="alertEmail" value="noc@example.com">
+          </label>
+          <p class="note">
+            Stored as a row in the <b>Settings</b> table. In the original it was a
+            text file inside the web root, written by an endpoint with no login
+            check and read straight into a shell command by a job running as root.
+          </p>
+          <div><button class="btn primary" id="saveSettings" type="button">Save</button></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- ── Device drawer ──────────────────────────────────────────────────────── -->
+<button class="scrim" id="scrim" hidden aria-label="Close detail"></button>
+
+<aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="drawerTitle">
+  <header>
+    <div>
+      <h2 id="drawerTitle">—</h2>
+      <div class="sub" id="drawerSub">—</div>
+    </div>
+    <span style="flex:1"></span>
+    <button class="btn ghost" id="drawerClose" type="button">Close</button>
+  </header>
+
+  <div class="body">
+    <div class="field-row">
+      <div class="section-label">Signal strength</div>
+      <div class="delta">
+        <div class="delta-track">
+          <div class="delta-fill" id="dSigFill"></div>
+          <div class="delta-tick" id="dSigTick"></div>
+        </div>
+        <div class="delta-read" id="dSigRead"><b>—</b></div>
+      </div>
+      <canvas class="trend" id="dSigTrend" aria-hidden="true"></canvas>
+    </div>
+
+    <div class="field-row">
+      <div class="section-label">Interfaces</div>
+      <div id="dIfaces" style="display:grid; gap:0.85rem;"></div>
+    </div>
+
+    <div class="field-row">
+      <div class="section-label">Configuration</div>
+      <dl class="kv" id="dConfig"></dl>
+    </div>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $  = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     Invented state, shaped exactly like the real Devices and Alert tables.
+     ═══════════════════════════════════════════════════════════════════════ */
+
+  function walk(n, start, spread, lo, hi) {
+    var out = [], v = start;
+    for (var i = 0; i < n; i++) {
+      v = Math.min(hi, Math.max(lo, v + (Math.random() - 0.5) * spread));
+      out.push(Math.round(v * 10) / 10);
+    }
+    return out;
+  }
+
+  var devices = [
+    {
+      ip: '192.0.2.10', name: 'core-router', brand: 'Mikrotik',
+      version: '2c', community: 'public', reachable: true,
+      interfaces: [
+        { name: 'ether1', current: 1000, expected: 1000 },
+        { name: 'ether2', current: 1000, expected: 1000 },
+        { name: 'wlan1',  current: 100,  expected: 100  }
+      ],
+      signal: { current: 64, threshold: 75 },
+      history: walk(48, 64, 4, 52, 80)
+    },
+    {
+      ip: '192.0.2.20', name: 'north-link', brand: 'Mimosa',
+      version: '2c', community: 'public', reachable: true,
+      interfaces: [{ name: 'ether1', current: 1000, expected: 1000 }],
+      signal: { current: 77, threshold: 70 },
+      history: walk(48, 71, 3, 60, 82)
+    },
+    {
+      ip: '192.0.2.31', name: 'ridge-relay', brand: 'Mikrotik',
+      version: '2c', community: 'public', reachable: false,
+      interfaces: [
+        { name: 'ether1', current: 0, expected: 1000 },
+        { name: 'wlan1',  current: 0, expected: 100  }
+      ],
+      signal: { current: 0, threshold: 78 },
+      history: walk(48, 70, 5, 58, 86)
+    },
+    {
+      ip: '192.0.2.47', name: 'depot-ap', brand: 'Mimosa',
+      version: '2c', community: 'public', reachable: true,
+      interfaces: [
+        { name: 'ether1', current: 100, expected: 1000 },
+        { name: 'ether2', current: 1000, expected: 1000 }
+      ],
+      signal: { current: 58, threshold: 72 },
+      history: walk(48, 58, 3, 48, 70)
+    }
+  ];
+
+  var alerts = [
+    { id: 4, level: 'crit', ip: '192.0.2.31', name: 'ridge-relay', time: '14:31:58',
+      text: 'no answer to ping &mdash; SNMP checks skipped', acked: false },
+    { id: 3, level: 'warn', ip: '192.0.2.20', name: 'north-link', time: '14:25:24',
+      text: 'signal <b>77</b>, threshold <b>70</b>', acked: false },
+    { id: 2, level: 'warn', ip: '192.0.2.47', name: 'depot-ap', time: '14:22:05',
+      text: 'ether1 negotiated <b>100 Mb</b>, expected <b>1000 Mb</b>', acked: false },
+    { id: 1, level: 'warn', ip: '192.0.2.10', name: 'core-router', time: '13:58:11',
+      text: 'wlan1 negotiated <b>100 Mb</b>, expected <b>100 Mb</b>', acked: true }
+  ];
+
+  var nextAlertId = 5;
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     The delta bar.
+
+     One function draws every comparison on the page. `worseWhenHigher` flips
+     the sense for signal strength, which is stored without its minus sign —
+     so a bigger number is a weaker signal and the alert fires above the tick,
+     not below it.
+     ═══════════════════════════════════════════════════════════════════════ */
+
+  function deltaState(current, expected, worseWhenHigher) {
+    if (current === 0 && !worseWhenHigher) { return 'crit'; }
+    if (worseWhenHigher) { return current > expected ? 'warn' : 'ok'; }
+    return current === expected ? 'ok' : 'warn';
+  }
+
+  function deltaBar(current, expected, scaleMax, worseWhenHigher, unit) {
+    var state = deltaState(current, expected, worseWhenHigher);
+    var pct   = Math.max(0, Math.min(100, (current  / scaleMax) * 100));
+    var tick  = Math.max(0, Math.min(100, (expected / scaleMax) * 100));
+
+    return '<div class="delta">' +
+      '<div class="delta-track">' +
+        '<div class="delta-fill ' + (state === 'ok' ? '' : state) + '" style="width:' + pct.toFixed(1) + '%"></div>' +
+        '<div class="delta-tick" style="left:' + tick.toFixed(1) + '%"></div>' +
+      '</div>' +
+      '<div class="delta-read ' + state + '"><b>' + current + '</b> / ' + expected +
+        (unit ? ' ' + unit : '') + '</div>' +
+    '</div>';
+  }
+
+  /* ── Sparklines ───────────────────────────────────────────────────────── */
+
+  function sparkline(canvas, values, colour, floor, ceil) {
+    var dpr = window.devicePixelRatio || 1;
+    var box = canvas.getBoundingClientRect();
+    if (!box.width) { return; }
+
+    canvas.width  = Math.round(box.width * dpr);
+    canvas.height = Math.round(box.height * dpr);
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, box.width, box.height);
+
+    var pad = 3;
+    var span = ceil - floor || 1;
+    var n = values.length;
+    function x(i) { return pad + (box.width - pad * 2) * (i / (n - 1)); }
+    function y(v) {
+      return box.height - pad - (box.height - pad * 2) *
+             Math.max(0, Math.min(1, (v - floor) / span));
+    }
+
+    var grad = ctx.createLinearGradient(0, 0, 0, box.height);
+    grad.addColorStop(0, colour.replace('rgb', 'rgba').replace(')', ', 0.28)'));
+    grad.addColorStop(1, colour.replace('rgb', 'rgba').replace(')', ', 0)'));
+
+    ctx.beginPath();
+    ctx.moveTo(x(0), y(values[0]));
+    for (var i = 1; i < n; i++) { ctx.lineTo(x(i), y(values[i])); }
+    ctx.lineTo(x(n - 1), box.height); ctx.lineTo(x(0), box.height);
+    ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(x(0), y(values[0]));
+    for (var j = 1; j < n; j++) { ctx.lineTo(x(j), y(values[j])); }
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = 1.5;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(x(n - 1), y(values[n - 1]), 2, 0, Math.PI * 2);
+    ctx.fillStyle = colour; ctx.fill();
+  }
+
+  var RGB = { ok: 'rgb(47, 196, 168)', warn: 'rgb(242, 160, 61)', crit: 'rgb(229, 72, 77)' };
+
+  /* ── Device state ─────────────────────────────────────────────────────── */
+
+  function deviceState(d) {
+    if (!d.reachable) { return 'crit'; }
+    var speedOff  = d.interfaces.some(function (i) { return i.current !== i.expected; });
+    var signalOff = d.signal.current > d.signal.threshold;
+    return (speedOff || signalOff) ? 'warn' : 'ok';
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     Rendering
+     ═══════════════════════════════════════════════════════════════════════ */
+
+  function deviceRow(d, index, withSpark) {
+    var state = deviceState(d);
+
+    var chips = d.interfaces.map(function (i) {
+      var s = !d.reachable ? 'crit' : (i.current === i.expected ? '' : 'warn');
+      return '<span class="ifchip ' + s + '">' + i.name + ' ' +
+             (d.reachable ? i.current : '—') + '</span>';
+    }).join('');
+
+    return '<button class="device" data-device="' + index + '" type="button">' +
+      '<span class="state ' + state + '"></span>' +
+      '<span class="who"><span class="ip">' + d.ip + '</span><br>' +
+        '<span class="name">' + d.name + ' &middot; ' + d.brand + '</span></span>' +
+      '<span><span class="col-label">Interfaces</span>' +
+        '<span class="ifchips">' + chips + '</span></span>' +
+      '<span><span class="col-label">Signal vs threshold</span>' +
+        (d.reachable
+          ? deltaBar(d.signal.current, d.signal.threshold, 100, true, '')
+          : '<span class="delta-read crit"><b>no reading</b></span>') +
+      '</span>' +
+      (withSpark
+        ? '<span class="col-spark" style="width:5.5rem"><canvas class="spark" data-spark="' + index + '"></canvas></span>'
+        : '<span class="chev" aria-hidden="true">›</span>') +
+    '</button>';
+  }
+
+  function paintDevices() {
+    $('#overviewDevices').innerHTML = devices.map(function (d, i) { return deviceRow(d, i, true); }).join('');
+    $('#deviceList').innerHTML      = devices.map(function (d, i) { return deviceRow(d, i, false); }).join('');
+
+    $$('#overviewDevices canvas[data-spark]').forEach(function (c) {
+      var d = devices[+c.getAttribute('data-spark')];
+      sparkline(c, d.history.slice(-24), RGB[deviceState(d)], 40, 95);
+    });
+  }
+
+  function alertRow(a, compact) {
+    return '<div class="alert-row ' + a.level + (a.acked ? ' acked' : '') + '" data-alert="' + a.id + '">' +
+      '<span class="stripe"></span>' +
+      '<div><div class="alert-head">' + a.ip +
+        '<span class="name">' + a.name + '</span><time>' + a.time + '</time></div>' +
+        '<div class="alert-body">' + a.text + '</div></div>' +
+      (compact ? '' :
+        '<div class="alert-actions">' +
+          (a.acked ? '' : '<button class="btn ghost" data-ack="' + a.id + '" type="button">Ack</button>') +
+          '<button class="btn ghost" data-del="' + a.id + '" type="button">Delete</button>' +
+        '</div>') +
+    '</div>';
+  }
+
+  function paintAlerts() {
+    var open = alerts.filter(function (a) { return !a.acked; });
+
+    $('#overviewAlerts').innerHTML = open.length
+      ? open.slice(0, 4).map(function (a) { return alertRow(a, true); }).join('')
+      : '<p class="empty">Nothing outstanding.</p>';
+
+    $('#alertList').innerHTML = alerts.length
+      ? alerts.map(function (a) { return alertRow(a, false); }).join('')
+      : '<p class="empty">No alerts recorded.</p>';
+
+    $('#alertHint').textContent = open.length + ' open';
+
+    var badge = $('#navAlertCount');
+    badge.textContent = open.length;
+    badge.hidden = open.length === 0;
+  }
+
+  function paintTiles() {
+    var reachable = devices.filter(function (d) { return d.reachable; });
+    var ifaces = devices.reduce(function (n, d) { return n + d.interfaces.length; }, 0);
+    var matching = devices.reduce(function (n, d) {
+      return n + (d.reachable ? d.interfaces.filter(function (i) { return i.current === i.expected; }).length : 0);
+    }, 0);
+    var open = alerts.filter(function (a) { return !a.acked; }).length;
+
+    var weakest = reachable.reduce(function (worst, d) {
+      return d.signal.current > worst.signal.current ? d : worst;
+    }, reachable[0]);
+
+    $('#tDevices').textContent = devices.length;
+    $('#tDevicesFoot').textContent = reachable.length === devices.length
+      ? 'all reachable'
+      : (devices.length - reachable.length) + ' unreachable';
+
+    $('#tIfaces').textContent = ifaces;
+    $('#tIfacesFoot').textContent = matching + ' at their expected speed';
+
+    $('#tAlerts').textContent = open;
+    $('#tAlertsVal').className = 'value ' + (open === 0 ? 'ok' : 'warn');
+    $('#tAlertsFoot').textContent = open === 0 ? 'nothing outstanding' : 'awaiting acknowledgement';
+
+    if (weakest) {
+      $('#tSignal').textContent = '-' + weakest.signal.current;
+      $('#tSignalFoot').textContent = weakest.name + ', threshold -' + weakest.signal.threshold;
+    }
+  }
+
+  function paintAll() { paintDevices(); paintAlerts(); paintTiles(); }
+
+  /* ── Drawer ───────────────────────────────────────────────────────────── */
+
+  var openDevice = null;
+
+  function showDevice(index) {
+    var d = devices[index];
+    openDevice = index;
+
+    $('#drawerTitle').textContent = d.ip;
+    $('#drawerSub').textContent = d.name + ' · ' + d.brand + (d.reachable ? '' : ' · unreachable');
+
+    var sigState = !d.reachable ? 'crit' : (d.signal.current > d.signal.threshold ? 'warn' : 'ok');
+    $('#dSigFill').className = 'delta-fill ' + (sigState === 'ok' ? '' : sigState);
+    $('#dSigFill').style.width = (d.reachable ? d.signal.current : 0) + '%';
+    $('#dSigTick').style.left = d.signal.threshold + '%';
+    $('#dSigRead').className = 'delta-read ' + sigState;
+    $('#dSigRead').innerHTML = d.reachable
+      ? '<b>-' + d.signal.current + '</b> / -' + d.signal.threshold + ' dBm'
+      : '<b>no reading</b>';
+
+    $('#dIfaces').innerHTML = d.interfaces.map(function (i) {
+      var reading = d.reachable ? i.current : 0;
+      // Each bar is scaled to its own expected value rather than to the
+      // fastest port on the device. A correct 100 Mb interface should look
+      // correct, not like a gigabit port running at a tenth of its speed —
+      // "at expected" lands in the same place on every bar.
+      return '<div class="iface-line">' +
+        '<div class="top"><span>' + i.name + '</span>' +
+          '<span>' + (d.reachable ? '' : 'unreachable') + '</span></div>' +
+        deltaBar(reading, i.expected, i.expected * 1.25, false, 'Mb') +
+      '</div>';
+    }).join('');
+
+    $('#dConfig').innerHTML =
+      '<dt>brand</dt><dd>' + d.brand + '</dd>' +
+      '<dt>snmp</dt><dd>v' + d.version + '</dd>' +
+      '<dt>community</dt><dd>' + d.community + '</dd>' +
+      '<dt>watched</dt><dd>' + d.interfaces.map(function (i) { return i.name; }).join(', ') + '</dd>';
+
+    $('#drawer').classList.add('open');
+    $('#drawer').setAttribute('aria-hidden', 'false');
+    $('#scrim').hidden = false;
+    $('#drawerClose').focus();
+
+    requestAnimationFrame(function () {
+      sparkline($('#dSigTrend'), d.history, RGB[sigState], 40, 95);
+    });
+  }
+
+  function hideDevice() {
+    openDevice = null;
+    $('#drawer').classList.remove('open');
+    $('#drawer').setAttribute('aria-hidden', 'true');
+    $('#scrim').hidden = true;
+  }
+
+  /* ── Navigation ───────────────────────────────────────────────────────── */
+
+  function showView(name) {
+    $$('.navlink').forEach(function (b) {
+      var on = b.getAttribute('data-view') === name;
+      if (on) { b.setAttribute('aria-current', 'page'); } else { b.removeAttribute('aria-current'); }
+    });
+    $$('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + name); });
+    $('#viewTitle').textContent = {
+      overview: 'Overview', devices: 'Devices', alerts: 'Alerts',
+      add: 'Add device', settings: 'Settings'
+    }[name];
+    if (name === 'overview') { paintDevices(); }
+  }
+
+  /* ── Wizard ───────────────────────────────────────────────────────────── */
+
+  var reported = [
+    { name: 'ether1', speed: 1000 },
+    { name: 'ether2', speed: 1000 },
+    { name: 'ether3', speed: 100  },
+    { name: 'wlan1',  speed: 100  }
+  ];
+
+  $('#wizIfaces').innerHTML = reported.map(function (i, n) {
+    return '<label class="pick">' +
+      '<input type="checkbox" ' + (n < 2 ? 'checked' : '') + '>' +
+      '<span><span class="n">' + i.name + '</span> ' +
+        '<span class="reported">reporting ' + i.speed + ' Mb</span></span>' +
+      '<input type="text" value="' + i.speed + '" inputmode="numeric" aria-label="Expected speed for ' + i.name + '">' +
+    '</label>';
+  }).join('');
+
+  function wizardStep(step) {
+    $$('[data-step]').forEach(function (c) { c.hidden = c.getAttribute('data-step') !== String(step); });
+    $$('#wizSteps li').forEach(function (li, i) {
+      li.className = (i + 1 < step) ? 'done' : (i + 1 === step ? 'now' : '');
+    });
+  }
+
+  function toast(message) {
+    var t = $('#toast');
+    t.textContent = message;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+
+  /* ── Events ───────────────────────────────────────────────────────────── */
+
+  document.addEventListener('click', function (event) {
+    var el;
+
+    if ((el = event.target.closest('.navlink'))) { showView(el.getAttribute('data-view')); return; }
+    if ((el = event.target.closest('.device')))  { showDevice(+el.getAttribute('data-device')); return; }
+    if (event.target.closest('#scrim, #drawerClose')) { hideDevice(); return; }
+
+    if ((el = event.target.closest('[data-ack]'))) {
+      var ackId = +el.getAttribute('data-ack');
+      alerts.forEach(function (a) { if (a.id === ackId) { a.acked = true; } });
+      paintAlerts(); paintTiles(); toast('Alert acknowledged');
+      return;
+    }
+
+    if ((el = event.target.closest('[data-del]'))) {
+      var delId = +el.getAttribute('data-del');
+      alerts = alerts.filter(function (a) { return a.id !== delId; });
+      paintAlerts(); paintTiles(); toast('Alert deleted, with its history');
+      return;
+    }
+
+    if (event.target.closest('#ackAll')) {
+      alerts.forEach(function (a) { a.acked = true; });
+      paintAlerts(); paintTiles(); toast('All alerts acknowledged');
+      return;
+    }
+
+    if ((el = event.target.closest('[data-goto]'))) { wizardStep(+el.getAttribute('data-goto')); return; }
+
+    if (event.target.closest('#wizFinish')) {
+      toast('Device added — the poller picks it up on the next pass');
+      wizardStep(1);
+      showView('devices');
+      return;
+    }
+
+    if (event.target.closest('#saveSettings')) { toast('Alert address saved'); return; }
+
+    if (event.target.closest('#simulateBtn')) { injectFault(); return; }
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && openDevice !== null) { hideDevice(); }
+  });
+
+  // Keep the wizard's signal preview honest as the threshold is typed.
+  $('#wThreshold').addEventListener('input', function () {
+    var v = parseInt(this.value, 10);
+    if (isNaN(v) || v < 1 || v > 100) { return; }
+    $('#wSigTick').style.left = v + '%';
+    $('#wSigThr').textContent = v;
+    var over = 62 > v;
+    $('#wSigFill').className = 'delta-fill' + (over ? ' warn' : '');
+    $('#wSigNow').parentNode.className = 'delta-read ' + (over ? 'warn' : 'ok');
+  });
+
+  /* ── Simulated faults ─────────────────────────────────────────────────── */
+
+  function injectFault() {
+    var candidates = devices.filter(function (d) { return d.reachable; });
+    var d = candidates[Math.floor(Math.random() * candidates.length)];
+    var iface = d.interfaces[Math.floor(Math.random() * d.interfaces.length)];
+
+    if (iface.current === iface.expected) {
+      iface.current = iface.expected === 1000 ? 100 : 10;
+      alerts.unshift({
+        id: nextAlertId++, level: 'warn', ip: d.ip, name: d.name,
+        time: clock(),
+        text: iface.name + ' negotiated <b>' + iface.current + ' Mb</b>, expected <b>' + iface.expected + ' Mb</b>',
+        acked: false
+      });
+      toast(d.ip + ' — ' + iface.name + ' dropped to ' + iface.current + ' Mb');
+    } else {
+      iface.current = iface.expected;
+      toast(d.ip + ' — ' + iface.name + ' back to ' + iface.expected + ' Mb');
+    }
+
+    paintAll();
+    if (openDevice !== null) { showDevice(openDevice); }
+  }
+
+  function clock() {
+    var t = new Date();
+    return ('0' + t.getHours()).slice(-2) + ':' +
+           ('0' + t.getMinutes()).slice(-2) + ':' +
+           ('0' + t.getSeconds()).slice(-2);
+  }
+
+  /* ── Host load ────────────────────────────────────────────────────────── */
+
+  var cpu = walk(20, 9, 8, 3, 38);
+  var ram = walk(20, 26, 4, 20, 44);
+
+  function paintHost() {
+    $('#cpuVal').textContent = cpu[cpu.length - 1].toFixed(1) + '%';
+    $('#ramVal').textContent = ram[ram.length - 1].toFixed(1) + '%';
+    sparkline($('#cpuSpark'), cpu, RGB.ok, 0, 60);
+    sparkline($('#ramSpark'), ram, RGB.warn, 0, 60);
+  }
+
+  /* ── Boot ─────────────────────────────────────────────────────────────── */
+
+  paintAll();
+  paintHost();
+
+  var elapsed = 0;
+  if (!still) {
+    // Two seconds, the real poll interval.
+    setInterval(function () {
+      elapsed = 0;
+      devices.forEach(function (d) {
+        if (!d.reachable) { return; }
+        var next = Math.min(88, Math.max(48,
+          d.signal.current + (Math.random() - 0.5) * 3));
+        d.signal.current = Math.round(next);
+        d.history.push(d.signal.current);
+        if (d.history.length > 48) { d.history.shift(); }
+      });
+
+      cpu.push(Math.min(60, Math.max(3, cpu[cpu.length - 1] + (Math.random() - 0.5) * 9)));
+      ram.push(Math.min(60, Math.max(18, ram[ram.length - 1] + (Math.random() - 0.5) * 4)));
+      if (cpu.length > 20) { cpu.shift(); }
+      if (ram.length > 20) { ram.shift(); }
+
+      paintDevices(); paintTiles(); paintHost();
+      if (openDevice !== null) { showDevice(openDevice); }
+    }, 2000);
+
+    setInterval(function () {
+      elapsed++;
+      $('#lastPass').textContent = elapsed <= 1 ? 'just now' : elapsed + 's ago';
+    }, 1000);
+  }
+
+  window.addEventListener('resize', function () {
+    paintDevices();
+    paintHost();
+    if (openDevice !== null) { showDevice(openDevice); }
+  });
+})();
+</script>
+</body>
+</html>
