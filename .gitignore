@@ -1,0 +1,25 @@
+# Real configuration holds database credentials and never belongs in the repo.
+# Copy config/snmp-monitor.conf.example to config/snmp-monitor.conf instead.
+/config/snmp-monitor.conf
+
+# Runtime state written by the application and the monitoring scripts.
+/var/*
+!/var/.gitkeep
+
+# Logs
+*.log
+
+# Database dumps taken from a live server (they contain real credentials/data)
+/database/dumps/
+
+# Editor and OS noise
+.vscode/
+.idea/
+*.swp
+*~
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Node modules, only needed when rebuilding the theme SCSS
+node_modules/
