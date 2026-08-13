@@ -1,0 +1,14 @@
+# The project is deployed on Linux. Shell scripts with CRLF endings fail with
+# "bad interpreter: /bin/bash^M", so every text file is stored and checked out
+# with LF regardless of the platform used to edit it.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.eot binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
