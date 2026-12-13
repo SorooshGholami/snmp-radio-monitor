@@ -5,7 +5,7 @@
 ![database](https://img.shields.io/badge/database-MariaDB%2010.3%2B-003545)
 ![platform](https://img.shields.io/badge/platform-linux-lightgrey)
 
-A small network monitoring system for Mikrotik and Mimosa radios. Bash scripts
+A small network monitoring system for MikroTik wireless radios. Bash scripts
 poll each device over SNMP, record what they find in MariaDB, and email an alert
 when a reading disagrees with what was configured for that device. A PHP web
 interface shows the history, the current alerts, and the monitoring server's own
