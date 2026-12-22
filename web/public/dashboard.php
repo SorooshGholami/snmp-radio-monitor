@@ -160,14 +160,14 @@ layout_header('Overview', 'dashboard', ['showSearch' => true]);
     <div class="card">
       <div class="card-head">
         <h2 class="card-title">Poller Host CPU</h2>
-        <span class="mono" id="cpuLatest" style="color:var(--accent);font-weight:700">--</span>
+        <span class="mono" id="cpuLatest" style="color:#38bdf8;font-weight:800">--</span>
       </div>
       <div class="card-body"><div id="cpuChartBox" class="svg-chart-box compact"></div></div>
     </div>
     <div class="card">
       <div class="card-head">
         <h2 class="card-title">Poller Host RAM</h2>
-        <span class="mono" id="ramLatest" style="color:var(--ok);font-weight:700">--</span>
+        <span class="mono" id="ramLatest" style="color:#34d399;font-weight:800">--</span>
       </div>
       <div class="card-body"><div id="ramChartBox" class="svg-chart-box compact"></div></div>
     </div>

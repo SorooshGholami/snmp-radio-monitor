@@ -85,15 +85,20 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); curso
 }
 .noc-brand:hover { text-decoration: none; }
 .noc-brand-mark {
-  width: 36px; height: 36px; border-radius: 10px;
-  background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 50%, #22d3ee 100%);
-  box-shadow: 0 0 22px rgba(139, 92, 246, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  width: 38px; height: 38px; border-radius: 11px;
+  background: linear-gradient(145deg, rgba(139, 92, 246, 0.34) 0%, rgba(49, 46, 129, 0.72) 55%, rgba(15, 23, 42, 0.92) 100%);
+  border: 1px solid rgba(196, 181, 253, 0.42);
+  box-shadow: 0 6px 22px rgba(139, 92, 246, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.28);
   display: grid; place-items: center; flex-shrink: 0;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 220ms ease;
 }
-.noc-brand-mark svg { stroke: #fff; }
-.noc-brand-mark circle { fill: #fff; stroke: #fff; }
-.noc-brand-title { font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; color: #f8faff; }
-.noc-brand-sub { font-size: 10px; color: var(--accent-2); font-family: var(--mono); letter-spacing: 0.09em; text-transform: uppercase; margin-top: 2px; }
+.noc-brand:hover .noc-brand-mark {
+  transform: translateY(-1px) scale(1.04);
+  border-color: rgba(244, 114, 182, 0.65);
+  box-shadow: 0 8px 26px rgba(167, 139, 250, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.noc-brand-title { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; color: #ffffff; }
+.noc-brand-sub { font-size: 10.5px; font-weight: 800; color: #ddd6fe; font-family: var(--sans); letter-spacing: 0.13em; text-transform: uppercase; margin-top: 2px; }
 
 .rail-section-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); padding: 0 10px; margin-bottom: 6px; }
 
@@ -342,7 +347,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); curso
 .svg-chart-box { width: 100%; height: 180px; position: relative; }
 .svg-chart-box.compact { height: 112px; }
 .svg-chart-box svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.svg-chart-box svg path[fill="none"] { filter: drop-shadow(0 0 7px rgba(34, 211, 238, 0.45)); }
 
 .chart-tooltip {
   position: absolute; pointer-events: none; z-index: 10;
@@ -356,16 +360,22 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); curso
 .chart-tooltip .tt-val  { font-weight: 800; font-size: 13px; }
 .chart-tooltip .tt-time { color: var(--ink-dim); font-size: 10.5px; }
 
-/* Drawers */
-.drawer-backdrop { position: fixed; inset: 0; background: rgba(4, 6, 15, 0.72); backdrop-filter: blur(4px); z-index: 60; display: none; }
-.drawer-backdrop.open { display: block; }
+/* Smooth Animated Drawers */
+.drawer-backdrop {
+  position: fixed; inset: 0; background: rgba(4, 6, 15, 0.72); backdrop-filter: blur(6px); z-index: 60;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 260ms ease, visibility 260ms ease;
+}
+.drawer-backdrop.open { opacity: 1; visibility: visible; pointer-events: auto; }
 .drawer {
   position: fixed; top: 0; right: 0; bottom: 0; width: min(860px, 96vw);
   background: linear-gradient(180deg, #0f1428 0%, #0a0e1d 100%);
-  border-left: 1px solid rgba(139, 92, 246, 0.32); z-index: 70; display: none; flex-direction: column;
+  border-left: 1px solid rgba(139, 92, 246, 0.36); z-index: 70; display: flex; flex-direction: column;
   box-shadow: -20px 0 50px rgba(0, 0, 0, 0.65);
+  transform: translateX(104%); opacity: 0; visibility: hidden; pointer-events: none;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease, visibility 320ms ease;
 }
-.drawer.open { display: flex; }
+.drawer.open { transform: translateX(0); opacity: 1; visibility: visible; pointer-events: auto; }
 .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 22px; border-bottom: 1px solid rgba(139, 92, 246, 0.20); background: rgba(6, 8, 18, 0.85); }
 .drawer-body { padding: 20px 22px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px; }
 .drawer .noc-table td, .drawer .noc-table th { white-space: nowrap; }
@@ -452,7 +462,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); curso
   border-bottom: 0;
   border-right: 1px solid rgba(148, 163, 184, 0.14);
 }
-.noc-header .noc-brand-mark { width: 34px; height: 34px; }
+.noc-header .noc-brand-mark { width: 38px; height: 38px; }
 
 .top-nav {
   display: inline-flex;
@@ -531,26 +541,40 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); curso
 .op-pill .op-avatar { width: 25px; height: 25px; border-radius: 7px; font-size: 10.5px; }
 .op-pill .op-name { font-weight: 700; }
 
-/* Popovers */
+/* Smooth Animated Popovers */
 .pop-wrap { position: relative; }
 .glass-popover {
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
   width: 248px;
-  background: linear-gradient(165deg, rgba(19, 25, 49, 0.98) 0%, rgba(10, 14, 29, 0.99) 100%);
-  border: 1px solid rgba(139, 92, 246, 0.38);
+  background: linear-gradient(165deg, rgba(19, 25, 49, 0.96) 0%, rgba(10, 14, 29, 0.98) 100%);
+  border: 1px solid rgba(139, 92, 246, 0.40);
   border-radius: 12px;
   padding: 13px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 24px rgba(139, 92, 246, 0.16);
-  backdrop-filter: blur(14px);
-  display: none;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 24px rgba(139, 92, 246, 0.18);
+  backdrop-filter: blur(16px);
+  display: flex;
   flex-direction: column;
   gap: 8px;
   z-index: 55;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-8px) scale(0.96);
+  transform-origin: top right;
+  transition:
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 220ms ease;
 }
 .glass-popover.narrow { width: 205px; padding: 8px; gap: 4px; }
-.glass-popover.open { display: flex; }
+.glass-popover.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
 
 .pop-meta {
   padding: 6px 9px 9px;
@@ -669,8 +693,15 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); curso
   color: var(--ink);
 }
 .demo-ribbon a { font-weight: 700; margin-left: 8px; }
+@keyframes noc-view-in {
+  0%   { opacity: 0; transform: translateY(12px) scale(0.992); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
 .view-pane { display: none; flex-direction: column; gap: 20px; }
-.view-pane.active { display: flex; }
+.view-pane.active {
+  display: flex;
+  animation: noc-view-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
   </style>
 </head>
 <body>
@@ -685,11 +716,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); curso
     <div class="noc-header-inner">
       <div class="noc-header-left">
         <a class="noc-brand" href="#overview" data-nav="overview">
-          <span class="noc-brand-mark">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1">
-              <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
-              <circle cx="12" cy="12" r="2.2"/>
-              <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/>
+          <span class="noc-brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+              <path d="M5.5 19.5A10.5 10.5 0 0 1 19.5 5.5" stroke="#c4b5fd" stroke-width="1.9" stroke-linecap="round" opacity="0.55"/>
+              <path d="M9.5 19.5a6.5 6.5 0 0 1 10-10" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round"/>
+              <path d="M7 22.5h14" stroke="#e0e7ff" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M14 14.5v8" stroke="#c4b5fd" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="14" cy="14" r="2.9" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
+              <circle cx="21.5" cy="7.5" r="1.8" fill="#f472b6"/>
             </svg>
           </span>
           <div>
@@ -828,11 +862,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); curso
         </div>
         <div class="server-stack">
           <div class="card">
-            <div class="card-head"><h2 class="card-title">Poller Host CPU</h2><span class="mono" id="cpuLatest" style="color:var(--accent-2);font-weight:700">14.2%</span></div>
+            <div class="card-head"><h2 class="card-title">Poller Host CPU</h2><span class="mono" id="cpuLatest" style="color:#38bdf8;font-weight:800">14.2%</span></div>
             <div class="card-body"><div id="cpuChartBox" class="svg-chart-box compact"></div></div>
           </div>
           <div class="card">
-            <div class="card-head"><h2 class="card-title">Poller Host RAM</h2><span class="mono" id="ramLatest" style="color:var(--ok);font-weight:700">39.4%</span></div>
+            <div class="card-head"><h2 class="card-title">Poller Host RAM</h2><span class="mono" id="ramLatest" style="color:#34d399;font-weight:800">39.4%</span></div>
             <div class="card-body"><div id="ramChartBox" class="svg-chart-box compact"></div></div>
           </div>
         </div>
@@ -930,7 +964,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); curso
 
   function renderChart(box, values, times, opts) {
     if (!box) return;
-    const color = opts.color || '#22d3ee', unit = opts.unit || '', prefix = opts.prefix || '';
+    const color = opts.color || '#38bdf8', colorEnd = opts.colorEnd || color, unit = opts.unit || '', prefix = opts.prefix || '';
     const minY = opts.minY != null ? opts.minY : Math.min(...values);
     const maxY = Math.max(minY + 1, opts.maxY != null ? opts.maxY : Math.max(...values));
     const W = 560, H = opts.compact ? 112 : 176, padL = 42, padR = 14, padT = 14, padB = 22;
@@ -943,13 +977,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); curso
     const lineD = smoothPath(pts);
     const areaD = lineD + ` L${pts[pts.length-1].x.toFixed(1)},${(padT+plotH).toFixed(1)} L${pts[0].x.toFixed(1)},${(padT+plotH).toFixed(1)} Z`;
     const gid = 'g_' + Math.random().toString(36).slice(2,8);
+    const sid = 's_' + Math.random().toString(36).slice(2,8);
     const grids = [0,0.5,1].map(f => {
       const y = padT + f*plotH, val = Math.round(maxY - f*(maxY-minY));
       return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="rgba(139,92,246,0.13)"/>` +
              `<text x="${padL-7}" y="${(y+3.5).toFixed(1)}" fill="#7280ab" font-size="10" font-family="ui-monospace,monospace" text-anchor="end">${prefix}${val}${unit}</text>`;
     }).join('');
     const lp = pts[pts.length-1];
-    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity="0.30"/><stop offset="100%" stop-color="${color}" stop-opacity="0.01"/></linearGradient></defs>${grids}<path d="${areaD}" fill="url(#${gid})"/><path d="${lineD}" fill="none" stroke="${color}" stroke-width="2.1" stroke-linecap="round"/><circle cx="${lp.x.toFixed(1)}" cy="${lp.y.toFixed(1)}" r="3.2" fill="${color}" stroke="#090c18" stroke-width="1.4"/><line class="xhair" x1="0" y1="${padT}" x2="0" y2="${padT+plotH}" stroke="#7280ab" stroke-dasharray="3 3" opacity="0"/><circle class="xdot" cx="0" cy="0" r="4" fill="${color}" stroke="#eef2ff" stroke-width="1.6" opacity="0"/><text x="${padL}" y="${H-4}" fill="#7280ab" font-size="10" font-family="ui-monospace,monospace">${pts[0].t}</text><text x="${W-padR}" y="${H-4}" fill="#7280ab" font-size="10" font-family="ui-monospace,monospace" text-anchor="end">${lp.t}</text></svg><div class="chart-tooltip"></div>`;
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="${sid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="${color}"/><stop offset="100%" stop-color="${colorEnd}"/></linearGradient><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${colorEnd}" stop-opacity="0.34"/><stop offset="55%" stop-color="${color}" stop-opacity="0.14"/><stop offset="100%" stop-color="${color}" stop-opacity="0.01"/></linearGradient></defs>${grids}<path d="${areaD}" fill="url(#${gid})"/><path d="${lineD}" fill="none" stroke="url(#${sid})" stroke-width="2.4" stroke-linecap="round" style="filter:drop-shadow(0 0 8px ${colorEnd}66)"/><circle cx="${lp.x.toFixed(1)}" cy="${lp.y.toFixed(1)}" r="3.6" fill="${colorEnd}" stroke="#090c18" stroke-width="1.5"/><line class="xhair" x1="0" y1="${padT}" x2="0" y2="${padT+plotH}" stroke="#7280ab" stroke-dasharray="3 3" opacity="0"/><circle class="xdot" cx="0" cy="0" r="4.2" fill="${colorEnd}" stroke="#eef2ff" stroke-width="1.6" opacity="0"/><text x="${padL}" y="${H-4}" fill="#7280ab" font-size="10" font-family="ui-monospace,monospace">${pts[0].t}</text><text x="${W-padR}" y="${H-4}" fill="#7280ab" font-size="10" font-family="ui-monospace,monospace" text-anchor="end">${lp.t}</text></svg><div class="chart-tooltip"></div>`;
     const svg = qs('svg', box), xh = qs('.xhair', svg), xd = qs('.xdot', svg), tip = qs('.chart-tooltip', box);
     svg.addEventListener('mousemove', e => {
       const r = svg.getBoundingClientRect(); if (!r.width) return;
@@ -1056,7 +1091,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); curso
     if (ar) {
       qsa('[data-alert-range]').forEach(b => b.classList.toggle('active', b === ar));
       const s = alertSeries[ar.dataset.alertRange];
-      renderChart(qs('#alertTrendChart'), s.values, s.times, { color:'#22d3ee', minY:0 });
+      renderChart(qs('#alertTrendChart'), s.values, s.times, { color:'#a78bfa', colorEnd:'#f472b6', minY:0 });
     }
   });
 
@@ -1132,16 +1167,16 @@ snmp_monitor_service_up{service="sync-alert-chart"} 1</pre>`);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); qsa('.glass-popover.open').forEach(x => x.classList.remove('open')); } });
 
   renderFleet();
-  renderChart(qs('#alertTrendChart'), alertSeries.all.values, alertSeries.all.times, { color:'#22d3ee', minY:0 });
-  renderChart(qs('#cpuChartBox'), cpuVals, sampleTimes, { color:'#22d3ee', unit:'%', minY:0, maxY:100, compact:true });
-  renderChart(qs('#ramChartBox'), ramVals, sampleTimes, { color:'#2dd4bf', unit:'%', minY:0, maxY:100, compact:true });
+  renderChart(qs('#alertTrendChart'), alertSeries.all.values, alertSeries.all.times, { color:'#a78bfa', colorEnd:'#f472b6', minY:0 });
+  renderChart(qs('#cpuChartBox'), cpuVals, sampleTimes, { color:'#38bdf8', colorEnd:'#818cf8', unit:'%', minY:0, maxY:100, compact:true });
+  renderChart(qs('#ramChartBox'), ramVals, sampleTimes, { color:'#34d399', colorEnd:'#2dd4bf', unit:'%', minY:0, maxY:100, compact:true });
 
   setInterval(() => {
     const nCpu = +(12 + Math.random()*7).toFixed(1), nRam = +(38.5 + Math.random()*2.5).toFixed(1);
     cpuVals = cpuVals.slice(1).concat(nCpu); ramVals = ramVals.slice(1).concat(nRam);
     qs('#cpuLatest').textContent = nCpu + '%'; qs('#ramLatest').textContent = nRam + '%';
-    renderChart(qs('#cpuChartBox'), cpuVals, sampleTimes, { color:'#22d3ee', unit:'%', minY:0, maxY:100, compact:true });
-    renderChart(qs('#ramChartBox'), ramVals, sampleTimes, { color:'#2dd4bf', unit:'%', minY:0, maxY:100, compact:true });
+    renderChart(qs('#cpuChartBox'), cpuVals, sampleTimes, { color:'#38bdf8', colorEnd:'#818cf8', unit:'%', minY:0, maxY:100, compact:true });
+    renderChart(qs('#ramChartBox'), ramVals, sampleTimes, { color:'#34d399', colorEnd:'#2dd4bf', unit:'%', minY:0, maxY:100, compact:true });
   }, 3500);
   const sp = new URLSearchParams(location.search);
   if (sp.get('shot') === '1') { const rb = qs('.demo-ribbon'); if (rb) rb.style.display = 'none'; }

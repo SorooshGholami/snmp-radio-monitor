@@ -46,11 +46,14 @@ function layout_header(string $title, string $active = '', array $options = []):
     <div class="noc-header-inner">
       <div class="noc-header-left">
         <a class="noc-brand" href="<?= e(base_path('dashboard.php')) ?>">
-          <span class="noc-brand-mark">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.1">
-              <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
-              <circle cx="12" cy="12" r="2.2"/>
-              <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/>
+          <span class="noc-brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+              <path d="M5.5 19.5A10.5 10.5 0 0 1 19.5 5.5" stroke="#c4b5fd" stroke-width="1.9" stroke-linecap="round" opacity="0.55"/>
+              <path d="M9.5 19.5a6.5 6.5 0 0 1 10-10" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round"/>
+              <path d="M7 22.5h14" stroke="#e0e7ff" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M14 14.5v8" stroke="#c4b5fd" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="14" cy="14" r="2.9" fill="#ffffff" stroke="#a78bfa" stroke-width="1.4"/>
+              <circle cx="21.5" cy="7.5" r="1.8" fill="#f472b6"/>
             </svg>
           </span>
           <div>

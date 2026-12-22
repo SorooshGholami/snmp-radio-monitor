@@ -45,6 +45,7 @@
     const cs = getComputedStyle(document.documentElement);
     const cssVar = (k, fb) => (cs.getPropertyValue(k) || '').trim() || fb;
     const color = (opts && opts.colorVar ? cssVar(opts.colorVar, opts.color) : (opts && opts.color)) || cssVar('--accent', '#38bdf8');
+    const colorEnd = (opts && opts.colorEnd) || color;
     const gridCol = cssVar('--chart-grid', '#1b273a');
     const axisCol = cssVar('--chart-axis', '#647a99');
     const groundCol = cssVar('--ground', '#0d131d');
@@ -71,6 +72,7 @@
     const lineD = smoothPath(pts);
     const areaD = lineD + ` L${pts[pts.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} L${pts[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
     const gradId = 'g_' + Math.random().toString(36).slice(2, 8);
+    const strokeId = 's_' + Math.random().toString(36).slice(2, 8);
 
     const gridYs = [0, 0.5, 1].map((f) => {
       const y = padT + f * plotH;
@@ -86,15 +88,20 @@
     container.innerHTML = `
       <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img">
         <defs>
+          <linearGradient id="${strokeId}" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="${color}"/>
+            <stop offset="100%" stop-color="${colorEnd}"/>
+          </linearGradient>
           <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="${color}" stop-opacity="0.30"/>
+            <stop offset="0%" stop-color="${colorEnd}" stop-opacity="0.34"/>
+            <stop offset="55%" stop-color="${color}" stop-opacity="0.14"/>
             <stop offset="100%" stop-color="${color}" stop-opacity="0.01"/>
           </linearGradient>
         </defs>
         ${gridYs}
         <path d="${areaD}" fill="url(#${gradId})"/>
-        <path d="${lineD}" fill="none" stroke="${color}" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
-        <circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.y.toFixed(1)}" r="3.2" fill="${color}" stroke="${groundCol}" stroke-width="1.4"/>
+        <path d="${lineD}" fill="none" stroke="url(#${strokeId})" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 0 8px ${colorEnd}66)"/>
+        <circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.y.toFixed(1)}" r="3.6" fill="${colorEnd}" stroke="${groundCol}" stroke-width="1.5"/>
         <line class="xhair" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="${axisCol}" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>
         <circle class="xdot" cx="0" cy="0" r="4" fill="${color}" stroke="${inkCol}" stroke-width="1.6" opacity="0"/>
         <text x="${padL}" y="${H - 4}" fill="${axisCol}" font-size="10" font-family="ui-monospace,monospace">${esc(firstLbl)}</text>
@@ -208,7 +215,7 @@
     const box = qs('#alertTrendChart');
     if (!box || !alertSeriesMap) return;
     const s = alertSeriesMap[activeAlertRange] || { values: [], times: [] };
-    renderSvgChart(box, s, { colorVar: '--chart-stroke', color: '#22d3ee', minY: 0 });
+    renderSvgChart(box, s, { color: '#a78bfa', colorEnd: '#f472b6', minY: 0 });
   }
 
   qsa('[data-alert-range]').forEach((btn) => {
@@ -227,14 +234,14 @@
       const times = cpuRows.map((r) => r.LastUpdate);
       const latest = vals.length ? vals[vals.length - 1].toFixed(1) + '%' : '--';
       const el = qs('#cpuLatest'); if (el) el.textContent = latest;
-      renderSvgChart(cpuBox, { values: vals, times }, { colorVar: '--chart-stroke', color: '#22d3ee', unit: '%', minY: 0, maxY: 100, compact: true });
+      renderSvgChart(cpuBox, { values: vals, times }, { color: '#38bdf8', colorEnd: '#818cf8', unit: '%', minY: 0, maxY: 100, compact: true });
     }
     if (ramBox && Array.isArray(ramRows)) {
       const vals = ramRows.map((r) => Number(r.ramusagepercent));
       const times = ramRows.map((r) => r.LastUpdate);
       const latest = vals.length ? vals[vals.length - 1].toFixed(1) + '%' : '--';
       const el = qs('#ramLatest'); if (el) el.textContent = latest;
-      renderSvgChart(ramBox, { values: vals, times }, { colorVar: '--ok', color: '#2dd4bf', unit: '%', minY: 0, maxY: 100, compact: true });
+      renderSvgChart(ramBox, { values: vals, times }, { color: '#34d399', colorEnd: '#2dd4bf', unit: '%', minY: 0, maxY: 100, compact: true });
     }
   }
 
