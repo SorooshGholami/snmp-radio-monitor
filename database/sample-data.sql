@@ -27,7 +27,7 @@ INSERT INTO `Devices`
      `Signal_Strength`, `Choice_Signal_Strength`, `snmp_version`, `snmp_community`)
 VALUES
     ('192.0.2.10', 'Mikrotik', 'ether1,ether2,wlan1', '1000,1000,100', '64', '75', '2c', 'public'),
-    ('192.0.2.20', 'Mimosa',   'ether1',              '1000',          '58', '70', '2c', 'public');
+    ('192.0.2.20', 'Mikrotik',   'ether1',              '1000',          '58', '70', '2c', 'public');
 
 -- A few readings, so the history search and device charts have something.
 INSERT INTO `Information` (`IP`, `Identity`, `SignalStrength`, `PortSpeed`, `LastUpdate`) VALUES

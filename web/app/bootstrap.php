@@ -161,5 +161,6 @@ require_once APP_DIR . '/auth.php';
 require_once APP_DIR . '/validation.php';
 require_once APP_DIR . '/series.php';
 require_once APP_DIR . '/monitor.php';
+require_once APP_DIR . '/fleet.php';
 
 session_begin();

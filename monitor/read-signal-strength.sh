@@ -9,7 +9,7 @@
 
 set -uo pipefail
 
-SCRIPT_NAME="read-signal-strength"
+export SCRIPT_NAME="read-signal-strength"
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib/common.sh"
 source "$LIB_DIR/validation.sh"
 

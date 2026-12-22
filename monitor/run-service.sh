@@ -19,7 +19,7 @@
 
 set -uo pipefail
 
-SCRIPT_NAME="run-service"
+export SCRIPT_NAME="run-service"
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib/common.sh"
 
 readonly SERVICES=(poll-devices collect-server-stats sync-alert-chart)

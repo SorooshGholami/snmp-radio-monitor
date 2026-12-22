@@ -12,7 +12,7 @@
 
 set -uo pipefail
 
-SCRIPT_NAME="collect-server-stats"
+export SCRIPT_NAME="collect-server-stats"
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib/common.sh"
 
 command -v mpstat >/dev/null 2>&1 || die "mpstat not found - install the sysstat package"

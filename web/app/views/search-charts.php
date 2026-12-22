@@ -1,31 +1,13 @@
 <?php
-/**
- * Port speed and signal strength charts for one device, shown as a panel over
- * the dashboard.
- *
- * This replaces chartsearchbox.php, which was 804 lines: twenty-eight queries
- * differing only in metric and time window, feeding twenty-eight variables
- * named $data1 to $data28, then pasted into the chart configuration one echo
- * at a time. The queries are now two calls to device_metric_series() inside a
- * loop over the windows, and the results reach the browser as JSON.
- *
- * Sets $chartSearchData for the page to hand to layout_footer().
- *
- * Included by dashboard.php. Not a standalone page.
- */
-
 declare(strict_types=1);
 
-/** Time windows offered above each chart, in days. null means everything. */
 const CHART_WINDOWS = ['all' => null, 'd6' => 6, 'd5' => 5, 'd4' => 4, 'd3' => 3, 'd2' => 2, 'd1' => 1];
 
-// GET rather than POST: see the note in search-history.php.
 if (!isset($_GET['chart_search'])) {
     return;
 }
 
 $term = trim((string) $_GET['chart_search']);
-
 $portSpeed = [];
 $signal    = [];
 foreach (CHART_WINDOWS as $key => $days) {
@@ -33,53 +15,56 @@ foreach (CHART_WINDOWS as $key => $days) {
     $signal[$key]    = device_metric_series($term, 'SignalStrength', $days);
 }
 
-// Whichever of address or identity the operator did not type, so the panel can
-// show both.
 $device = db_row(
     'SELECT IP, Identity FROM Information WHERE IP = ? OR Identity = ? LIMIT 1',
     [$term, $term]
 );
 
 $hasData = $portSpeed['all']['values'] !== [] || $signal['all']['values'] !== [];
-
-/** Read by dashboard.php when it calls layout_footer(). */
 $chartSearchData = ['deviceCharts' => ['portSpeed' => $portSpeed, 'signal' => $signal]];
+
+ob_start();
 ?>
-<div id="chartPanel" class="sidenav open">
-  <a href="javascript:void(0)" class="closebtn"
-     onclick="document.getElementById('chartPanel').classList.remove('open')">&times;</a>
-
-  <h3 class="charttable"><?= e($term) ?></h3>
-<?php if ($device !== null): ?>
-  <h3 class="charttable"><?= e((string) $device['IP']) ?></h3>
-  <h3 class="charttable"><?= e((string) $device['Identity']) ?></h3>
-<?php endif; ?>
-
+<aside id="chartDrawer" class="drawer open" aria-label="Device telemetry charts">
+  <div class="drawer-head">
+    <div>
+      <h2 class="card-title mono"><?= e($device ? (string) $device['Identity'] : $term) ?></h2>
+      <p class="card-sub mono"><?= e($device ? (string) $device['IP'] : 'Device telemetry history') ?></p>
+    </div>
+    <button type="button" class="btn btn-sm btn-ghost" data-close-drawer>Close &times;</button>
+  </div>
+  <div class="drawer-body">
 <?php if (!$hasData): ?>
-  <p class="panel-empty">No readings recorded for that device.</p>
+    <div class="banner">No telemetry samples recorded for <?= e($term) ?>.</div>
 <?php else: ?>
-
-  <div class="btn-group btn-group-toggle float-right" data-toggle="buttons">
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">Signal Strength (dBm magnitude)</h3>
+        <div class="seg-group">
 <?php foreach (CHART_WINDOWS as $key => $days): ?>
-    <label class="btn btn-sm btn-success btn-simple<?= $key === 'all' ? ' active' : '' ?>"
-           data-chart="portSpeed" data-window="<?= e($key) ?>">
-      <input type="radio" name="portSpeedWindow"<?= $key === 'all' ? ' checked' : '' ?>>
-      <span><?= $days === null ? 'All' : $days . 'd' ?></span>
-    </label>
+          <button type="button" class="seg-btn<?= $key === 'all' ? ' active' : '' ?>"
+                  data-dev-chart="signal" data-window="<?= e($key) ?>"><?= $days === null ? 'All' : $days . 'd' ?></button>
 <?php endforeach; ?>
-  </div>
-  <canvas id="portSpeedChart" height="350"></canvas>
+        </div>
+      </div>
+      <div class="card-body"><div id="devSignalChart" class="svg-chart-box"></div></div>
+    </div>
 
-  <div class="btn-group btn-group-toggle float-right" data-toggle="buttons">
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">Negotiated Port Speed (Mb)</h3>
+        <div class="seg-group">
 <?php foreach (CHART_WINDOWS as $key => $days): ?>
-    <label class="btn btn-sm btn-danger btn-simple<?= $key === 'all' ? ' active' : '' ?>"
-           data-chart="signal" data-window="<?= e($key) ?>">
-      <input type="radio" name="signalWindow"<?= $key === 'all' ? ' checked' : '' ?>>
-      <span><?= $days === null ? 'All' : $days . 'd' ?></span>
-    </label>
+          <button type="button" class="seg-btn<?= $key === 'all' ? ' active' : '' ?>"
+                  data-dev-chart="portSpeed" data-window="<?= e($key) ?>"><?= $days === null ? 'All' : $days . 'd' ?></button>
 <?php endforeach; ?>
-  </div>
-  <canvas id="signalChart" height="350"></canvas>
-
+        </div>
+      </div>
+      <div class="card-body"><div id="devSpeedChart" class="svg-chart-box"></div></div>
+    </div>
 <?php endif; ?>
-</div>
+  </div>
+</aside>
+<?php
+$extraDrawers = ($extraDrawers ?? '') . (string) ob_get_clean();
+$drawerOpen = true;

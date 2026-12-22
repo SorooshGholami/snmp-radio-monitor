@@ -1,0 +1,37 @@
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:-root_dev_change_me}"
+      MARIADB_USER: "${DB_USER:-snmpmonitor}"
+      MARIADB_PASSWORD: "${DB_PASSWORD:-snmpmonitor_dev}"
+      MARIADB_DATABASE: "Device_Information"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./docker/init-grants.sql:/docker-entrypoint-initdb.d/02-grants.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8090:8090"
+    environment:
+      DB_HOST: "db"
+      DB_PORT: "3306"
+      DB_USER: "${DB_USER:-snmpmonitor}"
+      DB_PASSWORD: "${DB_PASSWORD:-snmpmonitor_dev}"
+      SNMP_MOCK_LAB: "${SNMP_MOCK_LAB:-1}"
+      SEED_DEMO: "${SEED_DEMO:-1}"
+
+volumes:
+  db_data:

@@ -1,175 +1,185 @@
 <?php
-/**
- * Dashboard: alert history, and the monitoring server's own CPU and RAM usage.
- *
- * The two search panels reached from the navbar render into this page, so they
- * are included at the bottom rather than being pages of their own.
- */
-
 declare(strict_types=1);
 
 require_once __DIR__ . '/../app/bootstrap.php';
 require_once APP_DIR . '/views/layout.php';
 
 require_login();
-
 if (must_change_password()) {
     redirect('change-password.php');
 }
 
-// The alert chart is drawn from data rendered with the page. The two gauges
-// poll api/cpu-usage.php and api/ram-usage.php instead, because they update
-// every couple of seconds.
-$alertSeries = [
-    'all' => alert_count_series(),
-    'd45' => alert_count_series(45),
-    'd30' => alert_count_series(30),
-    'd15' => alert_count_series(15),
-];
+$overview = fleet_overview();
+$summary  = $overview['summary'];
+$devices  = $overview['devices'];
 
-layout_header('Dashboard', 'dashboard', [
-    // search-chart.css styles the device chart panel. The page it came from
-    // linked its own stylesheet from the middle of the document body; it
-    // belongs in the head with the rest.
-    'pageCss'    => ['pages/dashboard.css', 'pages/search-chart.css'],
-    'showSearch' => true,
-]);
+$extraDrawers = '';
+$drawerOpen   = false;
+require APP_DIR . '/views/search-history.php';
+require APP_DIR . '/views/search-charts.php';
+
+layout_header('Overview', 'dashboard', ['showSearch' => true]);
 ?>
 
-      <!-- Device history search -->
-      <div class="modal modal-search fade" id="historySearchModal" tabindex="-1" role="dialog" aria-hidden="true">
-        <div class="modal-dialog" role="document">
-          <div class="modal-content">
-            <form method="get" action="<?= e(base_path('dashboard.php')) ?>">
-              <div class="modal-header">
-                <input name="history_search" type="text" class="form-control"
-                       value="<?= e((string) ($_GET['history_search'] ?? '')) ?>"
-                       placeholder="IP address, identity or date (2021-06-03)" required>
-                <button type="submit" class="btn btn-primary">Search</button>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                  <i class="tim-icons icon-simple-remove"></i>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+<section class="kpi-grid" aria-label="Fleet summary">
+  <div class="kpi-card">
+    <div class="kpi-label">Monitored Radios</div>
+    <div class="kpi-val" id="kpiTotal"><?= $summary['total'] ?></div>
+    <div class="kpi-sub">Active SNMP fleet</div>
+  </div>
+  <div class="kpi-card kpi-ok">
+    <div class="kpi-label">Nominal</div>
+    <div class="kpi-val" id="kpiOk"><?= $summary['ok'] ?></div>
+    <div class="kpi-sub">Within speed &amp; dBm limits</div>
+  </div>
+  <div class="kpi-card kpi-warn">
+    <div class="kpi-label">Degraded</div>
+    <div class="kpi-val" id="kpiWarn"><?= $summary['warn'] ?></div>
+    <div class="kpi-sub">Signal or link mismatch</div>
+  </div>
+  <div class="kpi-card kpi-crit">
+    <div class="kpi-label">Unreachable</div>
+    <div class="kpi-val" id="kpiCrit"><?= $summary['crit'] ?></div>
+    <div class="kpi-sub">ICMP timeout / backoff</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Open Alerts</div>
+    <div class="kpi-val" id="kpiAlerts"><?= $summary['open_alerts'] ?></div>
+    <div class="kpi-sub">Deduplicated queue</div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <div>
+      <h2 class="card-title">Wireless Fleet Status</h2>
+      <p class="card-sub">Observed signal &amp; negotiated link speed compared directly against configured thresholds.</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div class="filter-pills" role="group" aria-label="Filter fleet by state">
+        <button type="button" class="filter-pill active" data-state-filter="all">All <span class="cnt"><?= $summary['total'] ?></span></button>
+        <button type="button" class="filter-pill" data-state-filter="ok">OK <span class="cnt"><?= $summary['ok'] ?></span></button>
+        <button type="button" class="filter-pill" data-state-filter="warn">Degraded <span class="cnt"><?= $summary['warn'] ?></span></button>
+        <button type="button" class="filter-pill" data-state-filter="crit">Down <span class="cnt"><?= $summary['crit'] ?></span></button>
       </div>
-
-      <!-- Device chart search -->
-      <div class="modal modal-search fade" id="chartSearchModal" tabindex="-1" role="dialog" aria-hidden="true">
-        <div class="modal-dialog" role="document">
-          <div class="modal-content">
-            <form method="get" action="<?= e(base_path('dashboard.php')) ?>">
-              <div class="modal-header">
-                <input name="chart_search" type="text" class="form-control"
-                       value="<?= e((string) ($_GET['chart_search'] ?? '')) ?>"
-                       placeholder="IP address or identity" required>
-                <button type="submit" class="btn btn-primary">Search</button>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                  <i class="tim-icons icon-simple-remove"></i>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
-
-      <div class="content">
-
-        <!-- Search history by hour of day -->
-        <form method="get" action="<?= e(base_path('dashboard.php')) ?>" class="hour-search">
-          <div class="select">
-            <select name="hour_search" id="hourSelect" required>
-              <option value="" disabled<?= isset($_GET['hour_search']) ? '' : ' selected' ?>>
-                Search by hour
-              </option>
-<?php for ($hour = 0; $hour < 24; $hour++): ?>
-              <option value="<?= $hour ?>"
-                      <?= (string) ($_GET['hour_search'] ?? '') === (string) $hour ? 'selected' : '' ?>>
-                <?= sprintf('%02d:00', $hour) ?>
-              </option>
-<?php endfor; ?>
-            </select>
-          </div>
-          <button type="submit" class="btn btn-sm btn-info">Search</button>
-        </form>
-
-        <div class="row">
-          <div class="col-12">
-            <div class="card card-chart">
-              <div class="card-header">
-                <div class="row">
-                  <div class="col-sm-6 text-left">
-                    <h5 class="card-category">Notification</h5>
-                    <h2 class="card-title"><i class="tim-icons icon-bell-55 text-info"></i> Alerts</h2>
-                  </div>
-                  <div class="col-sm-6">
-                    <div class="btn-group btn-group-toggle float-right" data-toggle="buttons">
-                      <label class="btn btn-sm btn-info btn-simple active" id="alertRangeAll">
-                        <input type="radio" name="alertRange" checked> <span>All</span>
-                      </label>
-                      <label class="btn btn-sm btn-info btn-simple" id="alertRange45">
-                        <input type="radio" name="alertRange"> <span>45d</span>
-                      </label>
-                      <label class="btn btn-sm btn-info btn-simple" id="alertRange30">
-                        <input type="radio" name="alertRange"> <span>30d</span>
-                      </label>
-                      <label class="btn btn-sm btn-info btn-simple" id="alertRange15">
-                        <input type="radio" name="alertRange"> <span>15d</span>
-                      </label>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="card-body">
-                <div class="chart-area"><canvas id="chartBig1"></canvas></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="col-lg-12">
-            <div class="card card-chart">
-              <div class="card-header">
-                <h5 class="card-category">Usage</h5>
-                <h3 class="card-title"><i class="tim-icons icon-sound-wave text-success"></i> RAM</h3>
-              </div>
-              <div class="card-body">
-                <div class="chart-area"><canvas id="chartLineGreen"></canvas></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-lg-12">
-            <div class="card card-chart">
-              <div class="card-header">
-                <h5 class="card-category">Usage</h5>
-                <h3 class="card-title"><i class="tim-icons icon-laptop text-primary"></i> CPU</h3>
-              </div>
-              <div class="card-body">
-                <div class="chart-area"><canvas id="chartLinePurple"></canvas></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-<?php
-        // Search results render as slide-out panels over the dashboard.
-        require APP_DIR . '/views/search-history.php';
-        require APP_DIR . '/views/search-charts.php';
+      <a class="btn btn-sm" href="<?= e(base_path('api/export-csv.php?type=fleet')) ?>">Export CSV</a>
+      <a class="btn btn-primary btn-sm" href="<?= e(base_path('device-new.php')) ?>">+ Add radio</a>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="noc-table">
+      <thead>
+        <tr>
+          <th>Status</th>
+          <th>Radio / IP</th>
+          <th>Signal vs Threshold</th>
+          <th>Port Speed</th>
+          <th>Interfaces</th>
+          <th>Last Sample</th>
+          <th style="text-align:right">Inspect</th>
+        </tr>
+      </thead>
+      <tbody id="fleetMatrixBody">
+<?php if ($devices === []): ?>
+        <tr><td colspan="7" class="dim">No radios configured yet. Click "+ Add radio" to onboard a MikroTik link.</td></tr>
+<?php else: ?>
+<?php   foreach ($devices as $dev):
+            $state = (string) $dev['state'];
+            $pillClass = $state === 'crit' ? 'pill-crit' : ($state === 'warn' ? 'pill-warn' : 'pill-ok');
+            $stateLabel = $state === 'crit' ? 'DOWN' : ($state === 'warn' ? 'DEGRADED' : 'OK');
+            $sig = $dev['current_signal'];
+            $thr = (int) $dev['signal_threshold'];
+            $fillPct = $sig !== null ? max(4, min(100, (int) round(($sig - 30) / 70 * 100))) : 0;
+            $tickPct = max(4, min(98, (int) round(($thr - 30) / 70 * 100)));
+            $sigClass = $state === 'crit' ? 'crit' : (($sig !== null && $sig > $thr) ? 'warn' : 'ok');
+            $spd = $dev['current_speed'];
+            $expSpd = (int) $dev['expected_speed'];
+            $spdBad = ($spd !== null && $spd !== $expSpd) || $state === 'crit';
 ?>
-      </div><!-- /.content -->
+        <tr data-state="<?= e($state) ?>">
+          <td><span class="pill <?= $pillClass ?>"><span class="pill-dot"></span><?= $stateLabel ?></span></td>
+          <td>
+            <div class="mono" style="font-weight:700"><?= e((string) $dev['identity']) ?></div>
+            <div class="mono faint" style="font-size:11.5px"><?= e((string) $dev['ip']) ?> &middot; <?= e((string) $dev['brand']) ?></div>
+<?php if ($state !== 'ok'): ?>
+            <div class="fault-chip <?= e($state) ?>"><?= e((string) $dev['reason']) ?></div>
+<?php endif; ?>
+          </td>
+          <td>
+            <div class="track-wrap">
+              <div class="track-labels">
+                <span><?= $sig !== null ? '-' . $sig . ' dBm' : 'n/a' ?></span>
+                <span class="faint">limit -<?= $thr ?> dBm</span>
+              </div>
+              <div class="track-bar" title="<?= e((string) $dev['reason']) ?>">
+                <div class="track-fill <?= $sigClass ?>" style="width:<?= $fillPct ?>%"></div>
+                <div class="track-tick" style="left:<?= $tickPct ?>%" title="Threshold: -<?= $thr ?> dBm"></div>
+              </div>
+            </div>
+          </td>
+          <td class="mono">
+            <span style="color:<?= $spdBad ? 'var(--warn)' : 'var(--ok)' ?>;font-weight:700">
+              <?= $spd !== null ? $spd . ' Mb' : '--' ?>
+            </span>
+            <span class="faint">/ <?= $expSpd ?> Mb</span>
+          </td>
+          <td class="mono dim" style="font-size:12px"><?= e(implode(', ', (array) $dev['interfaces'])) ?></td>
+          <td class="mono dim" style="font-size:12px"><?= e((string) $dev['last_seen']) ?></td>
+          <td style="text-align:right;white-space:nowrap;">
+            <a class="btn btn-sm" href="<?= e(base_path('dashboard.php?chart_search=' . urlencode((string) $dev['ip']))) ?>">Charts</a>
+            <a class="btn btn-sm btn-ghost" href="<?= e(base_path('dashboard.php?history_search=' . urlencode((string) $dev['ip']))) ?>">History</a>
+          </td>
+        </tr>
+<?php   endforeach; ?>
+<?php endif; ?>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="charts-grid">
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Alert Volume Over Time</h2>
+        <p class="card-sub">Unacknowledged alert trend recorded by <span class="mono">sync-alert-chart.sh</span></p>
+      </div>
+      <div class="seg-group">
+        <button type="button" class="seg-btn active" data-alert-range="all">All</button>
+        <button type="button" class="seg-btn" data-alert-range="d45">45d</button>
+        <button type="button" class="seg-btn" data-alert-range="d30">30d</button>
+        <button type="button" class="seg-btn" data-alert-range="d15">15d</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div id="alertTrendChart" class="svg-chart-box" style="height:260px"></div>
+    </div>
+  </div>
+
+  <div class="server-stack">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Poller Host CPU</h2>
+        <span class="mono" id="cpuLatest" style="color:var(--accent);font-weight:700">--</span>
+      </div>
+      <div class="card-body"><div id="cpuChartBox" class="svg-chart-box compact"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Poller Host RAM</h2>
+        <span class="mono" id="ramLatest" style="color:var(--ok);font-weight:700">--</span>
+      </div>
+      <div class="card-body"><div id="ramChartBox" class="svg-chart-box compact"></div></div>
+    </div>
+  </div>
+</section>
 
 <?php
-// device-charts.js is only loaded when a chart search actually returned data.
-$pageScripts = ['dashboard-charts.js'];
-if (isset($chartSearchData)) {
-    $pageScripts[] = 'device-charts.js';
-}
-
 layout_footer([
-    'jsData'   => ['bell' => $alertSeries] + ($chartSearchData ?? []),
-    'pageJs'   => $pageScripts,
-    'inlineJs' => '$(document).ready(function () { demo.initDashboardPageCharts(); });',
+    'jsData' => [
+        'bell'   => $overview['alert_series'],
+        'server' => $overview['server'],
+    ] + ($chartSearchData ?? []),
+    'extraDrawers' => $extraDrawers,
+    'drawerOpen'   => $drawerOpen,
 ]);

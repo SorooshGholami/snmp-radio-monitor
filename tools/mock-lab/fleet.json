@@ -1,0 +1,74 @@
+{
+  "192.0.2.10": {
+    "identity": "core-ptp-north",
+    "brand": "Mikrotik",
+    "reachable": true,
+    "signal": -61,
+    "interfaces": [
+      {"index": 1, "name": "ether1", "speed": 1000},
+      {"index": 2, "name": "sfp1",   "speed": 1000},
+      {"index": 3, "name": "wlan1",  "speed": 866}
+    ]
+  },
+  "192.0.2.11": {
+    "identity": "tower-east-backhaul",
+    "brand": "Mikrotik",
+    "reachable": true,
+    "signal": -67,
+    "interfaces": [
+      {"index": 1, "name": "ether1", "speed": 100},
+      {"index": 2, "name": "wlan1",  "speed": 1000}
+    ]
+  },
+  "192.0.2.12": {
+    "identity": "sector-west-01",
+    "brand": "Mikrotik",
+    "reachable": true,
+    "signal": -79,
+    "interfaces": [
+      {"index": 1, "name": "ether1", "speed": 1000},
+      {"index": 2, "name": "wlan1",  "speed": 300}
+    ]
+  },
+  "192.0.2.13": {
+    "identity": "relay-hilltop-02",
+    "brand": "Mikrotik",
+    "reachable": true,
+    "signal": -58,
+    "interfaces": [
+      {"index": 1, "name": "ether1", "speed": 1000},
+      {"index": 2, "name": "sfp1",   "speed": 1000},
+      {"index": 3, "name": "wlan60", "speed": 1000}
+    ]
+  },
+  "192.0.2.14": {
+    "identity": "edge-campus-link",
+    "brand": "Mikrotik",
+    "reachable": true,
+    "signal": -64,
+    "interfaces": [
+      {"index": 1, "name": "ether1", "speed": 1000},
+      {"index": 2, "name": "wlan1",  "speed": 500}
+    ]
+  },
+  "192.0.2.15": {
+    "identity": "backup-south-ptp",
+    "brand": "Mikrotik",
+    "reachable": false,
+    "signal": -88,
+    "interfaces": [
+      {"index": 1, "name": "ether1", "speed": 1000}
+    ]
+  },
+  "192.0.2.16": {
+    "identity": "new-sector-lab-03",
+    "brand": "Mikrotik",
+    "reachable": true,
+    "signal": -63,
+    "interfaces": [
+      {"index": 1, "name": "ether1", "speed": 1000},
+      {"index": 2, "name": "ether2", "speed": 1000},
+      {"index": 3, "name": "wlan1",  "speed": 866}
+    ]
+  }
+}

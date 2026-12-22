@@ -1,27 +1,14 @@
 <?php
-/**
- * Change password.
- *
- * The form and the handler were previously two files, reset-password.php and
- * resetpass.php. Only the first checked that the visitor was logged in, so the
- * handler could be posted to directly; it then took the account name from the
- * session, which for an anonymous visitor was empty, and ran an UPDATE with an
- * empty username. Both halves live here and the login check covers both.
- */
-
 declare(strict_types=1);
 
 require_once __DIR__ . '/../app/bootstrap.php';
-
 require_login();
 
-/** @var list<string> $errors */
 $errors = [];
 $saved  = false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
-
     $current = (string) ($_POST['current_password'] ?? '');
     $new     = (string) ($_POST['new_password'] ?? '');
     $confirm = (string) ($_POST['confirm_password'] ?? '');
@@ -30,17 +17,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Please fill in all three fields.';
     } else {
         $account = account_find((string) current_username());
-
-        if ($account === null
-            || !password_check_and_upgrade((int) $account['id'], $current, (string) $account['password'])) {
+        if ($account === null || !password_check_and_upgrade((int) $account['id'], $current, (string) $account['password'])) {
             $errors[] = 'Your current password is not correct.';
         } elseif ($new !== $confirm) {
-            $errors[] = 'The new password and its confirmation do not match.';
+            $errors[] = 'The new password and confirmation do not match.';
         } elseif ($new === $current) {
-            $errors[] = 'The new password must be different from the current one.';
+            $errors[] = 'The new password must differ from the current one.';
         } else {
             $errors = validate_password($new);
-
             if ($errors === []) {
                 password_store((int) $account['id'], $new);
                 password_mark_changed((int) $account['id']);
@@ -55,68 +39,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Change password &middot; SNMP Monitor</title>
-  <link rel="stylesheet" href="<?= e(base_path('assets/css/pages/change-password.css')) ?>">
-  <link rel="stylesheet" href="<?= e(base_path('assets/css/app.css')) ?>">
+  <title>Change Password &middot; SNMP Radio Monitor</title>
+  <link rel="stylesheet" href="<?= e(base_path('assets/css/noc.css')) ?>">
 </head>
-
 <body>
-<?php
-// This page is laid out entirely by absolute pixel positioning keyed on the
-// element ids below, so the markup and change-password.css have to agree on
-// them. The three fields keep the div-wrapper-plus-line structure the
-// stylesheet was written around: its bare `input` rule sizes every input to
-// fill its container, so an unwrapped input would stretch across the page and
-// the three would land on top of each other.
-?>
+<div class="auth-shell">
+  <div class="auth-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h1 style="font-size:18px;margin:0;">Change Password</h1>
+      <a class="btn btn-sm btn-ghost" href="<?= e(base_path('dashboard.php')) ?>">Back</a>
+    </div>
 <?php if ($saved): ?>
-  <div class="alert alert-success" role="alert">
-    Your password has been changed.
-    <a href="<?= e(base_path('dashboard.php')) ?>">Continue to the dashboard</a>.
-  </div>
+    <div class="banner banner-ok">Password updated. <a href="<?= e(base_path('dashboard.php')) ?>">Return to Overview</a>.</div>
 <?php else: ?>
+<?php   if (must_change_password()): ?>
+    <div class="banner banner-warn" style="margin-bottom:12px;">Initial password must be changed before continuing.</div>
+<?php   endif; ?>
 <?= errors_to_html($errors) ?>
-
-<?php if (must_change_password()): ?>
-  <div class="alert alert-warning" role="alert">
-    This account still has its initial password. Please choose a new one.
+    <form method="post" action="<?= e(base_path('change-password.php')) ?>" class="form-stack">
+      <?= csrf_field() ?>
+      <div class="field">
+        <label for="current_password">Current password</label>
+        <input id="current_password" name="current_password" type="password" class="input mono" minlength="8" maxlength="128" required>
+      </div>
+      <div class="field">
+        <label for="new_password">New password</label>
+        <input id="new_password" name="new_password" type="password" class="input mono" minlength="8" maxlength="128" required>
+        <p class="hint">8–128 characters, uppercase, lowercase, digit, and a symbol (no spaces).</p>
+      </div>
+      <div class="field">
+        <label for="confirm_password">Confirm new password</label>
+        <input id="confirm_password" name="confirm_password" type="password" class="input mono" minlength="8" maxlength="128" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Update password</button>
+    </form>
+<?php endif; ?>
   </div>
-<?php endif; ?>
-
-  <form id="changePasswordForm" action="<?= e(base_path('change-password.php')) ?>" method="post">
-    <?= csrf_field() ?>
-
-    <button id="submitButton" class="glow-on-hover" type="submit">Change My Password</button>
-
-    <div id="fieldCurrentPassword" class="field">
-      <input name="current_password" type="password" placeholder="Current Password"
-             minlength="8" maxlength="15" autocomplete="current-password" required>
-      <div class="line"></div>
-    </div>
-
-    <div id="fieldNewPassword" class="field">
-      <input name="new_password" type="password" placeholder="New Password"
-             pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@_])[A-Za-z\d@_]{8,15}$"
-             minlength="8" maxlength="15" autocomplete="new-password" required>
-      <div class="line"></div>
-    </div>
-
-    <div id="fieldConfirmPassword" class="field">
-      <input name="confirm_password" type="password" placeholder="Confirm New Password"
-             pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@_])[A-Za-z\d@_]{8,15}$"
-             minlength="8" maxlength="15" autocomplete="new-password" required>
-      <div class="line"></div>
-    </div>
-  </form>
-<?php endif; ?>
-
-  <h1 id="pageHeading">Change Password</h1>
-
-  <p class="back-link"><a href="<?= e(base_path('dashboard.php')) ?>">Back to dashboard</a></p>
-
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-  <script src="<?= e(base_path('assets/js/password-field.js')) ?>"></script>
+</div>
 </body>
 </html>

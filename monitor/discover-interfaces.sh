@@ -17,7 +17,7 @@
 
 set -uo pipefail
 
-SCRIPT_NAME="discover-interfaces"
+export SCRIPT_NAME="discover-interfaces"
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib/common.sh"
 source "$LIB_DIR/validation.sh"
 

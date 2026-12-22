@@ -11,7 +11,7 @@
 
 set -uo pipefail
 
-SCRIPT_NAME="sync-alert-chart"
+export SCRIPT_NAME="sync-alert-chart"
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib/common.sh"
 
 trap 'log_info "stopping"; exit 0' INT TERM

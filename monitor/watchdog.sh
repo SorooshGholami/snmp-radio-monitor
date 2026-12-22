@@ -13,7 +13,7 @@
 
 set -uo pipefail
 
-SCRIPT_NAME="watchdog"
+export SCRIPT_NAME="watchdog"
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib/common.sh"
 
 restarted=()

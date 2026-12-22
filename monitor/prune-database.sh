@@ -11,7 +11,7 @@
 
 set -uo pipefail
 
-SCRIPT_NAME="prune-database"
+export SCRIPT_NAME="prune-database"
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib/common.sh"
 
 log_info "pruning aged records"

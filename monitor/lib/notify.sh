@@ -1,50 +1,113 @@
 #!/bin/bash
 #
-# Alert delivery.
-#
-# Alerts are sent by email only. The project previously also pushed every alert
-# through `telegram-cli`, passing unquoted message text straight into a shell
-# command; that delivery channel has been removed entirely.
+# Alert delivery (Email via mailx + generic JSON Webhook via curl)
+# plus per-device fault cooldown and automatic recovery tracking.
 
 [[ -n "${SNMP_MONITOR_NOTIFY_LOADED:-}" ]] && return 0
 SNMP_MONITOR_NOTIFY_LOADED=1
 
-# The destination address is managed from the web interface and stored in the
-# Settings table. It is looked up once per process and cached, so a long-running
-# poll loop does not query for it on every device.
-_ALERT_EMAIL_CACHE=""
-
-alert_email() {
-    if [[ -z "$_ALERT_EMAIL_CACHE" ]]; then
-        _ALERT_EMAIL_CACHE="$(db_device_value \
-            "SELECT value FROM Settings WHERE name = 'alert_email'")"
+_setting_or_default() {
+    local name="$1" fallback="${2:-}" val=""
+    val="$(db_device_value "SELECT value FROM Settings WHERE name = $(sql_quote "$name")" 2>/dev/null || true)"
+    if [[ -n "$val" ]]; then
+        printf '%s' "$val"
+    else
+        printf '%s' "$fallback"
     fi
-    printf '%s' "$_ALERT_EMAIL_CACHE"
 }
 
-# notify <subject> <body>
-# Sends one alert email. Never fails the caller: a broken mail setup should not
-# stop monitoring, it should just be logged.
+_json_escape() {
+    local s="$1"
+    s="${s//\\/\\\\}"
+    s="${s//\"/\\\"}"
+    s="${s//$'\n'/\\n}"
+    s="${s//$'\r'/}"
+    s="${s//$'\t'/\\t}"
+    printf '%s' "$s"
+}
+
+alert_email()       { _setting_or_default "alert_email" ""; }
+alert_webhook_url() { _setting_or_default "alert_webhook_url" "${ALERT_WEBHOOK_URL:-}"; }
+
+_state_file() {
+    local safe_key="${1//[^a-zA-Z0-9._-]/_}"
+    printf '%s/state/%s.state' "$RUNTIME_DIR" "$safe_key"
+}
+
+alert_should_fire() {
+    local key="$1"
+    local cooldown="${ALERT_COOLDOWN_SECONDS:-300}"
+    local file now prev=0
+    file="$(_state_file "$key")"
+    now="$(date +%s)"
+
+    if [[ -r "$file" ]]; then
+        prev="$(cat "$file" 2>/dev/null || printf '0')"
+        is_number "$prev" || prev=0
+    fi
+
+    if (( cooldown <= 0 || now - prev >= cooldown )); then
+        mkdir -p "$RUNTIME_DIR/state" 2>/dev/null || true
+        printf '%s\n' "$now" > "$file"
+        return 0
+    fi
+
+    return 1
+}
+
+alert_clear_if_active() {
+    local key="$1"
+    local file
+    file="$(_state_file "$key")"
+    if [[ -f "$file" ]]; then
+        rm -f "$file"
+        return 0
+    fi
+    return 1
+}
+
 notify() {
-    local subject="$1" body="$2" recipient
+    local subject="$1" body="$2" severity="${3:-warning}"
+    local delivered=0 recipient webhook
 
-    if [[ "${ALERT_EMAIL_ENABLED:-yes}" != "yes" ]]; then
-        log_info "alerting disabled, would have sent: $subject"
-        return 0
+    if [[ "${ALERT_EMAIL_ENABLED:-yes}" == "yes" ]]; then
+        recipient="$(alert_email)"
+        if is_email "$recipient"; then
+            if command -v mailx >/dev/null 2>&1; then
+                if printf '%s\n' "$body" | mailx -s "$subject" "$recipient"; then
+                    log_info "email alert sent to $recipient: $subject"
+                    delivered=1
+                else
+                    log_warn "mailx failed while sending: $subject"
+                fi
+            else
+                log_warn "mailx not installed; skipping email delivery for: $subject"
+            fi
+        fi
     fi
 
-    recipient="$(alert_email)"
-
-    if ! is_email "$recipient"; then
-        log_warn "no valid alert address configured, dropping alert: $subject"
-        return 0
+    webhook="$(alert_webhook_url)"
+    if is_http_url "$webhook" && command -v curl >/dev/null 2>&1; then
+        local payload
+        payload="$(printf '{"service":"snmp-radio-monitor","severity":"%s","subject":"%s","message":"%s","text":"[%s] %s\\n%s","timestamp":"%s"}' \
+            "$(_json_escape "$severity")" \
+            "$(_json_escape "$subject")" \
+            "$(_json_escape "$body")" \
+            "$(_json_escape "$severity")" \
+            "$(_json_escape "$subject")" \
+            "$(_json_escape "$body")" \
+            "$(date -u '+%Y-%m-%dT%H:%M:%SZ')")"
+        if curl -fsS --max-time 8 -H 'Content-Type: application/json' -d "$payload" "$webhook" >/dev/null 2>&1; then
+            log_info "webhook alert sent: $subject"
+            delivered=1
+        else
+            log_warn "webhook delivery failed for: $subject"
+        fi
     fi
 
-    # Both arguments are quoted, so a device name containing shell punctuation
-    # is treated as text rather than as part of the command.
-    if printf '%s\n' "$body" | mailx -s "$subject" "$recipient"; then
-        log_info "alert sent to $recipient: $subject"
-    else
-        log_warn "mailx failed while sending: $subject"
+    if (( delivered == 0 )); then
+        log_info "alert recorded locally (no active external channel): $subject"
     fi
+
+    return 0
 }

@@ -1,110 +1,61 @@
 # ---------------------------------------------------------------------------
 # SNMP Monitor - single configuration file
 # ---------------------------------------------------------------------------
-# This one file is the only place credentials and paths are defined. It is read
-# by both halves of the project:
+# Read by both halves of the project:
+#   * Bash monitoring scripts (`source`)
+#   * PHP web interface (`config_load()` in web/app/bootstrap.php)
 #
-#   * the Bash monitoring scripts, which `source` it directly
-#   * the PHP web interface, via config_load() in web/app/bootstrap.php
-#
-# Because Bash sources this file, the syntax is deliberately restricted:
-#   - one KEY="value" per line, no spaces around the "="
-#   - keys in UPPER_SNAKE_CASE
-#   - comments start with #
-#
-# Copy this file to snmp-monitor.conf and edit the copy. The real file is
-# git-ignored so credentials never end up in version control.
-#
-#   cp config/snmp-monitor.conf.example config/snmp-monitor.conf
-#   chmod 640 config/snmp-monitor.conf
-#
-# The file must be readable by the web server user and by whichever user runs
-# the monitoring scripts, and by nobody else.
+# Syntax: one KEY="value" per line, no spaces around "=", # for comments.
+# Copy to config/snmp-monitor.conf (git-ignored) and chmod 640.
 # ---------------------------------------------------------------------------
 
-
 # --- Database -------------------------------------------------------------
-# Use a dedicated MySQL/MariaDB account, never root. See README for the exact
-# GRANT statements that create it.
-
-DB_HOST="localhost"
+DB_HOST="127.0.0.1"
 DB_PORT="3306"
 DB_USER="snmpmonitor"
 DB_PASSWORD="change-this-password"
-
-# The project uses two schemas: device/monitoring data and user accounts.
 DB_DEVICE_SCHEMA="Device_Information"
 DB_USER_SCHEMA="User_Information"
 
-
 # --- Paths ----------------------------------------------------------------
-# The scripts and the PHP both locate the installation from their own position
-# on disk, so there is no install path to configure. The project can be moved
-# or checked out anywhere and will still find itself.
-#
-# Runtime state - PID files and service logs - goes in var/ inside the project
-# by default. Uncomment and set this only to put it somewhere else, such as
-# /var/log. Whatever it points at must be writable by the user running the
-# monitoring scripts.
-#
 #RUNTIME_DIR="/var/lib/snmp-monitor"
 
-
 # --- Web ------------------------------------------------------------------
-# URL path the web interface is served under, with a trailing slash.
-# Use "/" when it is the document root of its own virtual host.
-
 WEB_BASE_PATH="/"
-
-# Session idle timeout in seconds before a logged-in user is signed out.
 SESSION_TIMEOUT_SECONDS="1800"
-
-# How many failed logins are allowed from one IP address, and over what window.
-LOGIN_MAX_ATTEMPTS="3"
+LOGIN_MAX_ATTEMPTS="5"
 LOGIN_ATTEMPT_WINDOW_MINUTES="5"
 
-
 # --- Monitoring -----------------------------------------------------------
-# Seconds to wait between polling passes over the device table.
-POLL_INTERVAL_SECONDS="2"
-
-# Maximum device checks running concurrently. Each check forks snmpwalk calls,
-# so raising this on a large device list costs real memory.
+POLL_INTERVAL_SECONDS="5"
 MAX_PARALLEL_CHECKS="10"
-
-# Seconds between samples of the server's own CPU and RAM usage.
-SERVER_STATS_INTERVAL_SECONDS="2"
-
-# How often a device may be written to the Information history table, in
-# seconds. Guards against the history table growing by one row per poll.
+SERVER_STATS_INTERVAL_SECONDS="3"
 HISTORY_INTERVAL_SECONDS="3600"
-
-# Timeout in seconds for a single snmpwalk call.
 SNMP_TIMEOUT_SECONDS="5"
 
+# Minimum seconds between repeated alerts for the same device + fault type.
+# Set to 0 to disable deduplication. Recovery notices always fire immediately.
+ALERT_COOLDOWN_SECONDS="300"
+
+# Maximum backoff interval (seconds) when re-checking an unreachable device.
+DOWN_BACKOFF_MAX_SECONDS="60"
+
+# Optional binary overrides (leave commented for production; used by mock lab/tests).
+#SNMP_WALK_BIN="snmpwalk"
+#PING_BIN="ping"
 
 # --- Alerting -------------------------------------------------------------
-# Alerts are delivered by email using the local `mailx` command. The
-# destination address is managed from the web interface (Settings page) and
-# stored in the database, not here.
-#
-# Set to "no" to run the monitor without sending any email at all, which is
-# useful while testing.
+# Channels can be configured here or managed dynamically from the Settings UI
+# (stored in the Settings database table; DB values take precedence when set).
 ALERT_EMAIL_ENABLED="yes"
-
+ALERT_WEBHOOK_URL=""
 
 # --- Retention ------------------------------------------------------------
-# Rows older than these limits are removed by monitor/prune-database.sh.
-
-# Age limit for device history samples.
 RETENTION_INFORMATION_DAYS="7"
-
-# Age limit for recorded failed login attempts.
 RETENTION_LOGIN_ATTEMPTS_MONTHS="6"
-
-# Age limit for the alert-count series behind the dashboard's bell chart.
 RETENTION_ALERT_CHART_DAYS="30"
+RETENTION_CHART_SAMPLES="24"
 
-# How many CPU/RAM samples the dashboard gauges keep. Older samples are dropped
-# as each new one is written, so this is a rolling window, not an age limit.
-RETENTION_CHART_SAMPLES="14"
+# --- Observability --------------------------------------------------------
+# Optional bearer token for /metrics.php (leave empty for internal LAN scraping).
+METRICS_BEARER_TOKEN=""

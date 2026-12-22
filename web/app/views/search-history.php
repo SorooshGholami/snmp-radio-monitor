@@ -1,37 +1,15 @@
 <?php
-/**
- * Device history search results, shown as a panel over the dashboard.
- *
- * Handles both searches the navbar offers: by address, identity or date, and
- * by hour of day. These were two files, searchbox.php and Timesearchbox.php,
- * containing the same table markup and the same slide-out panel twice over.
- *
- * Both previously called PDO::prepare() and then concatenated the search term
- * into the SQL string before preparing it, so the prepared statement carried
- * no parameters and provided no protection at all.
- *
- * Included by dashboard.php. Not a standalone page.
- */
-
 declare(strict_types=1);
 
-/** @var list<array<string, mixed>> $historyRows */
 $historyRows  = [];
 $historyLabel = '';
-$searched     = false;
+$historyOpen  = false;
 
-// Searches are GET, not POST. A search reads; it changes nothing, so it needs
-// no CSRF token, the result can be linked to or bookmarked, and reloading the
-// page does not raise a resubmission prompt. The original posted its searches
-// and then tried to suppress the prompt with history.replaceState(), which
-// rewrites the address bar but does not stop the browser re-posting.
 if (isset($_GET['history_search']) || isset($_GET['hour_search'])) {
-    $searched = true;
-
+    $historyOpen = true;
     if (isset($_GET['history_search'])) {
         $term = trim((string) $_GET['history_search']);
         $historyLabel = $term;
-
         $historyRows = db_all(
             'SELECT IP, Identity, SignalStrength, PortSpeed, LastUpdate
                FROM Information
@@ -42,10 +20,8 @@ if (isset($_GET['history_search']) || isset($_GET['hour_search'])) {
         );
     } else {
         $hour = (string) $_GET['hour_search'];
-
         if (ctype_digit($hour) && (int) $hour >= 0 && (int) $hour <= 23) {
-            $historyLabel = sprintf('%02d:00', (int) $hour);
-
+            $historyLabel = sprintf('Hour %02d:00', (int) $hour);
             $historyRows = db_all(
                 'SELECT IP, Identity, SignalStrength, PortSpeed, LastUpdate
                    FROM Information
@@ -58,40 +34,44 @@ if (isset($_GET['history_search']) || isset($_GET['hour_search'])) {
     }
 }
 
-if (!$searched) {
+if (!$historyOpen) {
     return;
 }
+ob_start();
 ?>
-<div id="historyPanel" class="sidenav open">
-  <a href="javascript:void(0)" class="closebtn"
-     onclick="document.getElementById('historyPanel').classList.remove('open')">&times;</a>
-
-  <h3 class="panel-title">History for <?= e($historyLabel) ?></h3>
-
+<aside id="historyDrawer" class="drawer open" aria-label="History search results">
+  <div class="drawer-head">
+    <div>
+      <h2 class="card-title">History: <span class="mono"><?= e($historyLabel) ?></span></h2>
+      <p class="card-sub"><?= count($historyRows) ?> sample(s) found</p>
+    </div>
+    <div style="display:flex;gap:6px;"><a class="btn btn-sm" href="<?= e(base_path('api/export-csv.php?type=history&q=' . urlencode((string) ($_GET['history_search'] ?? '')))) ?>">CSV</a><button type="button" class="btn btn-sm btn-ghost" data-close-drawer>Close &times;</button></div>
+  </div>
+  <div class="drawer-body">
 <?php if ($historyRows === []): ?>
-  <p class="panel-empty">No history recorded for that search.</p>
+    <div class="banner">No telemetry samples recorded for this query.</div>
 <?php else: ?>
-  <table class="table history-table">
-    <thead>
-      <tr>
-        <th>IP</th>
-        <th>Identity</th>
-        <th>Signal strength</th>
-        <th>Port speed</th>
-        <th>Recorded</th>
-      </tr>
-    </thead>
-    <tbody>
+    <div class="table-wrap">
+      <table class="noc-table">
+        <thead>
+          <tr><th>Device</th><th>IP</th><th>Signal</th><th>Port Speed</th><th>Recorded</th></tr>
+        </thead>
+        <tbody>
 <?php foreach ($historyRows as $row): ?>
-      <tr>
-        <td><?= e((string) $row['IP']) ?></td>
-        <td><?= e((string) $row['Identity']) ?></td>
-        <td><?= e((string) $row['SignalStrength']) ?></td>
-        <td><?= e((string) $row['PortSpeed']) ?></td>
-        <td><?= e((string) $row['LastUpdate']) ?></td>
-      </tr>
+          <tr>
+            <td class="mono" style="font-weight:600"><?= e((string) $row['Identity']) ?></td>
+            <td class="mono dim"><?= e((string) $row['IP']) ?></td>
+            <td class="mono">-<?= e((string) $row['SignalStrength']) ?> dBm</td>
+            <td class="mono"><?= e((string) $row['PortSpeed']) ?> Mb</td>
+            <td class="mono dim" style="font-size:12px"><?= e((string) $row['LastUpdate']) ?></td>
+          </tr>
 <?php endforeach; ?>
-    </tbody>
-  </table>
+        </tbody>
+      </table>
+    </div>
 <?php endif; ?>
-</div>
+  </div>
+</aside>
+<?php
+$extraDrawers = ($extraDrawers ?? '') . (string) ob_get_clean();
+$drawerOpen = true;
