@@ -10,6 +10,7 @@
   <img src="https://img.shields.io/badge/MariaDB-10.11-0891b2?style=flat-square&logo=mariadb&logoColor=white" alt="MariaDB" />
   <img src="https://img.shields.io/badge/Prometheus-%2Fmetrics-e6522c?style=flat-square&logo=prometheus&logoColor=white" alt="Prometheus" />
   <img src="https://img.shields.io/badge/Docker-Compose-2496ed?style=flat-square&logo=docker&logoColor=white" alt="Docker Compose" />
+    <a href="https://github.com/SorooshGholami/snmp-radio-monitor/actions/workflows/ci.yml"><img src="https://github.com/SorooshGholami/snmp-radio-monitor/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="https://sorooshgholami.github.io/snmp-radio-monitor/demo.html"><img src="https://img.shields.io/badge/Live%20Demo-Interactive-10b981?style=flat-square" alt="Live Demo" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-All%20Rights%20Reserved-f43f5e?style=flat-square" alt="All Rights Reserved" /></a>
 </p>
@@ -23,7 +24,8 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://sorooshgholami.github.io/snmp-radio-monitor/demo.html">Launch Live Interactive Cyber Indigo Demo &rarr;</a></strong>
+  <strong>  <a href="https://github.com/SorooshGholami/snmp-radio-monitor/actions/workflows/ci.yml"><img src="https://github.com/SorooshGholami/snmp-radio-monitor/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://sorooshgholami.github.io/snmp-radio-monitor/demo.html">Launch Live Interactive Cyber Indigo Demo &rarr;</a></strong>
 </p>
 
 <details>
